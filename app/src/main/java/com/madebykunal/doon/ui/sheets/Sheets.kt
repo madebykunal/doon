@@ -112,7 +112,6 @@ private val RULE_PRESETS = listOf(
     "Every year" to RepeatRule("yearly", 1),
 )
 
-private val TIME_PRESETS = listOf("Morning" to "09:00", "Noon" to "12:00", "Afternoon" to "15:00", "Evening" to "18:00")
 
 @Composable
 fun SheetContent(entry: SheetEntry) {
@@ -125,11 +124,6 @@ fun SheetContent(entry: SheetEntry) {
         is SheetRoute.Emoji -> EmojiSheet(r.onPick)
         SheetRoute.ReorderFolders -> ReorderFoldersSheet()
     }
-}
-
-@Composable
-private fun Value(text: String) {
-    Txt(text, Type.secondary, colors.inkMuted, Modifier.widthIn(max = 190.dp), maxLines = 1)
 }
 
 @Composable
@@ -233,9 +227,6 @@ private fun TodoDetailsSheet(id: String) {
                 if (live.date == null) DatePicker(r.first, { reminder = it to r.second })
                 TimePicker(r.second) { reminder = r.first to it }
                 if (inPast) Txt("That time has already passed.", Type.caption, c.inkMuted, Modifier.padding(horizontal = GUTTER, vertical = Space.xs))
-                TIME_PRESETS.forEach { (label, time) ->
-                    OptionRow(label, right = { Value(time) }, selected = r.second == time) { reminder = r.first to time }
-                }
                 OptionRow("No reminder", destructive = true) {
                     reminder = null
                     panel = null

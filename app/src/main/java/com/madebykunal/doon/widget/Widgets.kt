@@ -32,10 +32,10 @@ import com.madebykunal.doon.state.TodoActions
 import com.madebykunal.doon.ui.theme.accentHex
 
 private const val CARD_LIGHT = "#FFFFFF"
-private const val CARD_DARK = "#292929"
+private const val CARD_DARK = "#1E1F23"
 private const val MAX_ROWS = 5
 
-private data class Row(val id: String, val emoji: String, val title: String, val value: String, val unit: String)
+private data class Row(val id: String, val title: String, val value: String, val unit: String)
 
 object Widgets {
     private val handler = Handler(Looper.getMainLooper())
@@ -83,11 +83,11 @@ object Widgets {
             val since = item.kind == "since"
             val target = if (since) item.targetDate else CountdownMath.nextOccurrence(item.dates, today)
             val days = if (since) Dates.diffDays(item.targetDate, today) + 1 else Dates.diffDays(today, target)
-            var value = kotlin.math.abs(days).toString()
+            var value = kotlin.math.abs(days).toString().padStart(2, '0')
             var unit = if (since) (if (days == 1) "day" else "days") else "days left"
             if (!since && days == 0) { value = "Today"; unit = "" }
             else if (!since && days == 1) { value = "Tomorrow"; unit = "" }
-            Row(item.id, item.emoji, CountdownMath.titleWithAge(item.dates, item.title, today), value, unit)
+            Row(item.id, CountdownMath.titleWithAge(item.dates, item.title, today), value, unit)
         }
     }
 
@@ -142,22 +142,20 @@ object Widgets {
         }
         v.setViewVisibility(R.id.content, View.VISIBLE)
         v.setViewVisibility(R.id.empty, View.GONE)
-        v.color(context, R.id.emoji_bg, "setColorFilter", p.tintLight, p.tintDark)
-        v.setTextViewText(R.id.emoji, row.emoji)
         v.setTextViewText(R.id.title, row.title)
         v.setTextViewText(R.id.value, row.value)
         v.color(context, R.id.value, "setTextColor", p.accentLight, p.accentDark)
-        v.setTextViewText(R.id.unit, row.unit.replaceFirstChar { it.uppercase() })
+        v.setTextViewText(R.id.unit, row.unit)
         v.setViewVisibility(R.id.unit, if (row.unit.isNotEmpty()) View.VISIBLE else View.GONE)
         return v
     }
 
     private val listRows = listOf(
-        intArrayOf(R.id.row0, R.id.emoji_bg0, R.id.emoji0, R.id.title0, R.id.value0),
-        intArrayOf(R.id.row1, R.id.emoji_bg1, R.id.emoji1, R.id.title1, R.id.value1),
-        intArrayOf(R.id.row2, R.id.emoji_bg2, R.id.emoji2, R.id.title2, R.id.value2),
-        intArrayOf(R.id.row3, R.id.emoji_bg3, R.id.emoji3, R.id.title3, R.id.value3),
-        intArrayOf(R.id.row4, R.id.emoji_bg4, R.id.emoji4, R.id.title4, R.id.value4),
+        intArrayOf(R.id.row0, R.id.title0, R.id.value0),
+        intArrayOf(R.id.row1, R.id.title1, R.id.value1),
+        intArrayOf(R.id.row2, R.id.title2, R.id.value2),
+        intArrayOf(R.id.row3, R.id.title3, R.id.value3),
+        intArrayOf(R.id.row4, R.id.title4, R.id.value4),
     )
 
     private fun listViews(context: Context, rows: List<Row>, height: Int): RemoteViews {
@@ -165,19 +163,17 @@ object Widgets {
         val p = palette(false)
         v.color(context, R.id.bg, "setColorFilter", p.cardLight, p.cardDark)
         v.setOnClickPendingIntent(R.id.root, open(context, "countdowns"))
-        val fit = minOf(MAX_ROWS, maxOf(2, (height - 20) / 44))
+        val fit = minOf(MAX_ROWS, maxOf(2, (height - 48) / 40))
         val shown = rows.take(fit)
         v.setViewVisibility(R.id.empty, if (shown.isEmpty()) View.VISIBLE else View.GONE)
         listRows.forEachIndexed { i, ids ->
             val row = shown.getOrNull(i)
             v.setViewVisibility(ids[0], if (row != null) View.VISIBLE else View.GONE)
             if (row == null) return@forEachIndexed
-            v.color(context, ids[1], "setColorFilter", p.tintLight, p.tintDark)
-            v.setTextViewText(ids[2], row.emoji)
-            v.setTextViewText(ids[3], row.title)
-            v.setTextViewText(ids[4], row.value)
-            v.setTextViewTextSize(ids[4], TypedValue.COMPLEX_UNIT_DIP, if (row.unit.isNotEmpty()) 20f else 16f)
-            v.color(context, ids[4], "setTextColor", p.accentLight, p.accentDark)
+            v.setTextViewText(ids[1], row.title)
+            v.setTextViewText(ids[2], row.value)
+            v.setTextViewTextSize(ids[2], TypedValue.COMPLEX_UNIT_DIP, if (row.unit.isNotEmpty()) 26f else 15f)
+            v.color(context, ids[2], "setTextColor", p.accentLight, p.accentDark)
             v.setOnClickPendingIntent(ids[0], open(context, "countdown:${row.id}"))
         }
         return v
@@ -193,7 +189,7 @@ object Widgets {
 
     private fun todoViews(context: Context, open: List<Pair<String, String>>, height: Int): RemoteViews {
         val v = RemoteViews(context.packageName, R.layout.widget_todos)
-        val p = palette(true)
+        val p = palette(false)
         val lineLight = 0x14000000 or 0x17171A
         val lineDark = 0x1AFFFFFF
         v.color(context, R.id.bg, "setColorFilter", p.cardLight, p.cardDark)
@@ -201,9 +197,9 @@ object Widgets {
         v.setOnClickPendingIntent(R.id.add, open(context, "add"))
         v.color(context, R.id.add_bg, "setColorFilter", p.accentLight, p.accentDark)
         v.color(context, R.id.add_plus, "setTextColor", p.onLight, p.onDark)
-        v.color(context, R.id.label, "setTextColor", p.accentLight, p.accentDark)
-        v.setTextViewText(R.id.count, open.size.toString())
-        val fit = minOf(MAX_ROWS, maxOf(3, (height - 60) / 36))
+        v.color(context, R.id.count, "setTextColor", p.accentLight, p.accentDark)
+        v.setTextViewText(R.id.count, open.size.toString().padStart(2, '0'))
+        val fit = minOf(MAX_ROWS, maxOf(3, (height - 60) / 39))
         val rows = open.take(fit)
         v.setViewVisibility(R.id.empty, if (rows.isEmpty()) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.empty, if (open.isNotEmpty()) "Open Doon to see them" else "Nothing planned today")

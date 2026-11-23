@@ -26,8 +26,8 @@ android {
         applicationId = "com.madebykunal.doon"
         minSdk = 26
         targetSdk = 37
-        versionCode = 15
-        versionName = "0.7.9"
+        versionCode = 16
+        versionName = "0.8.0"
     }
 
     signingConfigs {

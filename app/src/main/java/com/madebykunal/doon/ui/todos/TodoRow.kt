@@ -1,5 +1,6 @@
 package com.madebykunal.doon.ui.todos
 
+import com.madebykunal.doon.state.Prefs
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -170,7 +171,7 @@ fun TodoRow(todo: Todo, count: Int, rightLabel: String, onSwipeRight: (String) -
         ) {
             Box(Modifier.padding(top = 8.dp)) { Checkbox(todo.completed) { TodoActions.toggle(todo.id) } }
             Column(Modifier.weight(1f)) {
-                val desc = todo.description
+                val desc = todo.description?.takeIf { Prefs.todoNote == "text" }
                 StrikeText(
                     todo.text,
                     todo.completed,
@@ -189,6 +190,12 @@ fun TodoRow(todo: Todo, count: Int, rightLabel: String, onSwipeRight: (String) -
                     Txt(com.madebykunal.doon.lib.Dates.formatMillis(remindAt, "HH:mm"), Type.micro, c.inkMuted, tabularNums = true)
                 }
                 if (todo.seriesId != null) Icon(Ic.Repeat, c.inkMuted, 13.dp)
+            }
+            if (Prefs.todoNote == "icon" && todo.description != null) {
+                Box(
+                    Modifier.padding(top = 8.dp).offset(x = 10.dp).size(HIT_TARGET).tap(pressedScale = 0.85f, label = "Open note") { openDetails(todo.id) },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Ic.TextLines, c.inkMuted, 18.dp) }
             }
         }
     }

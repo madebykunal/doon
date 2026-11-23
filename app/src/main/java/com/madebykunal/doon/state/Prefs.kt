@@ -3,6 +3,7 @@ package com.madebykunal.doon.state
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.madebykunal.doon.lib.Dates
@@ -93,6 +94,15 @@ object Prefs {
     @set:JvmName("assign_weekStripHidden")
     var weekStripHidden by mutableStateOf(false)
         private set
+    @set:JvmName("assign_tabCounts")
+    var tabCounts by mutableStateOf(false)
+        private set
+    @set:JvmName("assign_dayLine")
+    var dayLine by mutableIntStateOf(0)
+        private set
+    @set:JvmName("assign_todoNote")
+    var todoNote by mutableStateOf("text")
+        private set
     @set:JvmName("assign_onboarded")
     var onboarded by mutableStateOf(false)
         private set
@@ -125,6 +135,9 @@ object Prefs {
         plusShape = prefs.getString("plusShape", plusShape)!!
         listBigCounts = prefs.getBoolean("listBigCounts", listBigCounts)
         onboarded = prefs.getBoolean("onboarded", onboarded)
+        tabCounts = prefs.getBoolean("tabCounts", tabStyle == "block")
+        dayLine = prefs.getInt("dayLine", dayLine)
+        todoNote = prefs.getString("todoNote", todoNote)!!
         stripShape = prefs.getString("stripShape", stripShape)!!
         weekStripHidden = prefs.getBoolean("weekStripHidden", weekStripHidden)
         taskSound = prefs.getString("taskSound", taskSound)!!
@@ -167,5 +180,8 @@ object Prefs {
     fun setListBigCounts(v: Boolean) { listBigCounts = v; saved("listBigCounts") { putBoolean("listBigCounts", v) } }
     fun setStripShape(v: String) { stripShape = v; saved("stripShape") { putString("stripShape", v) } }
     fun setWeekStripHidden(v: Boolean) { weekStripHidden = v; saved("weekStripHidden") { putBoolean("weekStripHidden", v) } }
+    fun setTabCounts(v: Boolean) { tabCounts = v; saved("tabCounts") { putBoolean("tabCounts", v) } }
+    fun setDayLine(v: Int) { dayLine = v; saved("dayLine") { putInt("dayLine", v) } }
+    fun setTodoNote(v: String) { todoNote = v; saved("todoNote") { putString("todoNote", v) } }
     fun setOnboarded(v: Boolean) { onboarded = v; saved("onboarded") { putBoolean("onboarded", v) } }
 }

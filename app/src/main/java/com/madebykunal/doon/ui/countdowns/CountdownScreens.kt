@@ -253,6 +253,8 @@ private fun breakdown(from: DateStr, to: DateStr): List<Pair<Long, String>> {
     return cells.take(3)
 }
 
+private const val BEATS_PER_MINUTE = 72
+
 private class Measure(val label: String, val value: Double, val decimals: Boolean)
 
 private fun measures(value: Long, unit: String): List<Measure> {
@@ -263,7 +265,6 @@ private fun measures(value: Long, unit: String): List<Measure> {
         Measure("weeks$tail", value / 7.0, value % 7 != 0L),
         Measure("hours$tail", value * 24.0, false),
     )
-    if (tail == " left") list.add(Measure("sleeps left", value.toDouble(), false))
     return list
 }
 
@@ -306,7 +307,18 @@ fun CountdownDetailScreen(id: String) {
     }
     val options = if (display.numeric) measures(display.value.toLong(), display.unit) else emptyList()
     var unitIndex by remember(id) { mutableIntStateOf(0) }
-    val measure = options.getOrNull(unitIndex % maxOf(1, options.size))
+    var secret by remember(id) { mutableStateOf(false) }
+    val heartbeats = options.firstOrNull()?.takeIf { options.size > 1 }?.let { m -> Measure("heartbeats" + m.label.substringAfter(' ', "").let { if (it.isEmpty()) "" else " $it" }, m.value * 24 * 60 * BEATS_PER_MINUTE, false) }
+    val measure = if (secret && heartbeats != null) heartbeats else options.getOrNull(unitIndex % maxOf(1, options.size))
+    val beat = remember(id) { Animatable(1f) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(secret) {
+        if (!secret) return@LaunchedEffect
+        repeat(3) {
+            beat.animateTo(1.07f, tween(110))
+            beat.animateTo(1f, tween(260))
+        }
+    }
     val counted = remember(id) { Animatable(0f) }
     LaunchedEffect(measure?.label, measure?.value) {
         if (measure != null) counted.animateTo(measure.value.toFloat(), tween(700, easing = FastOutSlowInEasing))
@@ -334,10 +346,15 @@ fun CountdownDetailScreen(id: String) {
                     val size = when {
                         text.length <= 3 -> 112
                         text.length <= 5 -> 90
-                        else -> 70
+                        text.length <= 7 -> 70
+                        else -> 54
                     }
                     FlowRow(
-                        Modifier.padding(top = Space.xxl),
+                        Modifier.padding(top = Space.xxl).graphicsLayer { scaleX = beat.value; scaleY = beat.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f) }
+                            .tap(role = null, label = "Count in heartbeats", onLongClick = {
+                                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                                secret = !secret
+                            }) {},
                         horizontalArrangement = Arrangement.spacedBy(Space.m),
                         itemVerticalAlignment = Alignment.Bottom,
                     ) {
@@ -347,14 +364,15 @@ fun CountdownDetailScreen(id: String) {
                     if (options.size > 1) {
                         Row(Modifier.padding(top = Space.m), horizontalArrangement = Arrangement.spacedBy(Space.xl)) {
                             options.forEachIndexed { i, m ->
-                                val on = i == unitIndex % options.size
-                                Column(Modifier.tap(label = m.label) { unitIndex = i }.padding(vertical = Space.xs)) {
+                                val on = !secret && i == unitIndex % options.size
+                                Column(Modifier.tap(label = m.label) { unitIndex = i; secret = false }.padding(vertical = Space.xs)) {
                                     Txt(m.label.substringBefore(' ').uppercase(), Type.nav.copy(fontSize = 17.sp, lineHeight = 20.sp), if (on) c.ink else c.inkMuted, unscaled = true)
                                     Box(Modifier.padding(top = 3.dp).height(2.dp).width(if (on) 18.dp else 0.dp).background(c.accentText))
                                 }
                             }
                         }
                     }
+                    if (secret) Txt("About $BEATS_PER_MINUTE beats a minute. Hold the number to go back.", Type.caption, c.inkMuted, Modifier.padding(top = Space.s))
                 } else {
                     Txt(
                         display.value.removeSuffix(" 🎉").uppercase(),

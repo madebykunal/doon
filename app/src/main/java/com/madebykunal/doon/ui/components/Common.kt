@@ -194,11 +194,11 @@ fun ScreenHeader(
     Row(
         Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
             .then(if (onBar != null) Modifier.tap(role = null, label = "Close", onClick = onBar) else Modifier)
-            .height(72.dp).padding(start = Space.l, end = Space.xs),
+            .height(72.dp).padding(start = GUTTER, end = GUTTER - 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (back) {
-            Box(Modifier.offset(x = (-6).dp).size(34.dp, HIT_TARGET).tap(label = "Back") { Nav.popScreen() }, contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.offset(x = (-10).dp).size(34.dp, HIT_TARGET).tap(label = "Back") { Nav.popScreen() }, contentAlignment = Alignment.CenterStart) {
                 Icon(backIcon, colors.ink, 26.dp)
             }
         }
@@ -460,7 +460,7 @@ fun SnackbarHost(bottom: Dp) {
         delay(Snack.UNDO_WINDOW_MS)
         Snack.dismiss(id)
     }
-    Box(Modifier.fillMaxSize().padding(start = Space.l, end = Space.l, bottom = bottom), contentAlignment = Alignment.BottomCenter) {
+    Box(Modifier.fillMaxSize().padding(start = GUTTER, end = GUTTER, bottom = bottom), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(
             snack != null,
             enter = fadeIn(tween(160)) + slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 500f)) { it },

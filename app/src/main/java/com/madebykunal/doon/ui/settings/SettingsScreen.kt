@@ -94,12 +94,24 @@ private val THEMES = listOf("system" to "System", "light" to "Light", "dark" to 
 private val CATEGORIES = listOf(
     "general" to "General",
     "appearance" to "Appearance",
-    "today" to "Today",
+    "todos" to "To-dos",
     "lists" to "Lists",
     "soon" to "Soon",
     "habits" to "Habits",
     "permissions" to "Permissions",
     "about" to "About",
+)
+
+private val HINTS = mapOf(
+    "general" to "Week start, reminders, sounds",
+    "appearance" to "Colour, theme, font, tab bar, week strip",
+    "todos" to "Finished to-dos, notes, rolling over",
+    "lists" to "Counts on lists and folders",
+    "soon" to "Past countdowns",
+    "habits" to "The last 7 days",
+    "permissions" to "What Doon may do, and why",
+    "about" to "Version, your data, welcome page",
+    "developer" to "Test data",
 )
 
 @Composable
@@ -127,11 +139,14 @@ fun SettingsScreen() {
                     Modifier.fillMaxWidth()
                         .graphicsLayer { alpha = shown.value; translationX = (1f - shown.value) * 40.dp.toPx() }
                         .tap(pressedColor = c.hairline, label = label) { Nav.push(Route.SettingsPage(id)) }
-                        .heightIn(min = 64.dp).padding(horizontal = GUTTER),
+                        .heightIn(min = 76.dp).padding(horizontal = GUTTER, vertical = Space.s),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Space.m),
                 ) {
-                    Txt(label.uppercase(), Type.listName.copy(fontSize = 30.sp, lineHeight = 36.sp), modifier = Modifier.weight(1f), maxLines = 1)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Txt(label.uppercase(), Type.listName.copy(fontSize = 28.sp, lineHeight = 32.sp), maxLines = 1)
+                        HINTS[id]?.let { Txt(it, Type.caption, c.inkMuted, maxLines = 1) }
+                    }
                     if (id == "permissions" && missing > 0) Box(Modifier.size(8.dp).background(c.accentText, CircleShape))
                     Icon(Ic.ChevronRight, c.inkMuted, 22.dp)
                 }
@@ -153,17 +168,11 @@ fun SettingsPage(id: String) {
                 when (id) {
                     "general" -> GeneralPage()
                     "appearance" -> AppearancePage { colorPicker = true }
-                    "today" -> {
-                        SwitchRow("Block tab bar with counts", Prefs.tabStyle == "block", "A filled block marks your tab, with how much is waiting in each") {
-                            Prefs.setTabStyle(if (it) "block" else "classic")
-                        }
-                        SwitchRow("Week strip at the top", Prefs.weekStripTop, "Shows the days just under the date", Prefs::setWeekStripTop)
-                        SwitchRow("Roll over unfinished to-dos", Prefs.rollover, "Moves them to today when a new day starts", Prefs::setRollover)
-                        SwitchRow("Celebrate a cleared day", Prefs.celebration, null, Prefs::setCelebration)
-                    }
+                    "todos" -> TodosPage()
                     "lists" -> {
-                        SwitchRow("Count on collapsed folders", Prefs.listFolderCounts, "How many lists a closed folder holds", Prefs::setListFolderCounts)
+                        SubLabel("Counts")
                         SwitchRow("Count on lists", Prefs.listCounts, "How many open to-dos each list has", Prefs::setListCounts)
+                        SwitchRow("Count on closed folders", Prefs.listFolderCounts, "How many lists a closed folder holds", Prefs::setListFolderCounts)
                         SwitchRow("Big counts", Prefs.listBigCounts, "Counts in the heading font, larger", Prefs::setListBigCounts)
                     }
                     "soon" -> SwitchRow("Show past countdowns", Prefs.soonShowPast, "Keeps finished ones under Past", Prefs::setSoonShowPast)
@@ -171,6 +180,7 @@ fun SettingsPage(id: String) {
                     "permissions" -> PermissionsPage()
                     "about" -> {
                         SettingRow("Version", right = { Txt(BuildConfig.VERSION_NAME, Type.secondary, colors.inkMuted) })
+                        SubLabel("Doon")
                         SettingRow("Your data", "Everything stays on this phone. Doon has no account, no tracking and no internet access.")
                         SettingRow("Onboarding", "See the welcome page again", right = { Icon(Ic.ChevronRight, colors.inkMuted, 20.dp) }) { Prefs.setOnboarded(false) }
                     }
@@ -195,24 +205,44 @@ fun SettingsPage(id: String) {
 @Composable
 private fun GeneralPage() {
     val c = colors
+    SubLabel("Calendar")
     SettingRow("Week starts on", right = { Txt(Dates.format(Dates.addDays("2026-11-01", Prefs.weekStart), "EEEE"), Type.secondary, c.accentText) }) {
         Prefs.setWeekStartsOn((Prefs.weekStart + 1) % 7)
     }
-    SwitchRow("Completed to-dos go to the bottom", Prefs.sinkCompleted, "Keeps what’s left at the top", Prefs::setSinkCompleted)
+    SubLabel("Reminders")
     SwitchRow("Full-screen alerts", Prefs.fullScreenAlerts, "Reminders wake the screen and show over other apps") { on ->
         Prefs.setFullScreenAlerts(on)
         Reminders.resyncAll()
         if (on && !Reminders.canFullScreen()) Reminders.openFullScreenSettings()
         else if (on && !Reminders.canOverlay()) Reminders.requestOverlay()
     }
-    SubLabel("Sounds")
-    SoundRow("To-do reminders", "Doon chime", Prefs.taskSound, Prefs::setTaskSound)
-    SoundRow("Countdowns", "Doon bell", Prefs.countdownSound, Prefs::setCountdownSound)
     if (missingPermissions() > 0) {
         SettingRow("Some permissions are off", "Reminders may be late or quiet", right = { Txt("Review", Type.secondaryStrong, c.accentText) }) {
             Nav.push(Route.SettingsPage("permissions"))
         }
     }
+    SubLabel("Sounds")
+    SoundRow("To-do reminders", "Doon chime", Prefs.taskSound, Prefs::setTaskSound)
+    SoundRow("Countdowns", "Doon bell", Prefs.countdownSound, Prefs::setCountdownSound)
+}
+
+@Composable
+private fun TodosPage() {
+    SubLabel("Finished to-dos")
+    SwitchRow("Hide finished to-dos", Prefs.hideCompleted, "They stay saved, just out of sight", Prefs::setHideCompleted)
+    if (!Prefs.hideCompleted) SwitchRow("Move finished to the bottom", Prefs.sinkCompleted, "Keeps what’s left at the top", Prefs::setSinkCompleted)
+    SwitchRow("Celebrate a cleared day", Prefs.celebration, "A short banner when today is done", Prefs::setCelebration)
+    SubLabel("Notes on to-dos")
+    Row(Modifier.fillMaxWidth().padding(horizontal = GUTTER, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Choice("Show the note", Prefs.todoNote == "text", Modifier.weight(1f)) { Prefs.setTodoNote("text") }
+        Choice("Show a mark", Prefs.todoNote == "icon", Modifier.weight(1f)) { Prefs.setTodoNote("icon") }
+    }
+    Txt(
+        if (Prefs.todoNote == "text") "The first lines of a note show under the to-do." else "A small mark at the edge. Tap it to open the note.",
+        Type.caption, colors.inkMuted, Modifier.padding(horizontal = GUTTER).padding(bottom = Space.s),
+    )
+    SubLabel("New day")
+    SwitchRow("Roll over unfinished to-dos", Prefs.rollover, "Moves them to today when a new day starts", Prefs::setRollover)
 }
 
 @Composable
@@ -239,7 +269,7 @@ private fun SoundRow(label: String, doonName: String, value: String, set: (Strin
 @Composable
 private fun AppearancePage(onCustom: () -> Unit) {
     val c = colors
-    SubLabel("Accent")
+    SubLabel("Colour")
     val ids = Accents.presets.keys.toList() + "custom"
     Column(Modifier.padding(horizontal = Space.s, vertical = Space.s)) {
         ids.chunked(6).forEach { row ->
@@ -292,15 +322,29 @@ private fun AppearancePage(onCustom: () -> Unit) {
             Choice(label, Prefs.plusShape == id, Modifier.weight(1f)) { Prefs.setPlusShape(id) }
         }
     }
+    SubLabel("Tab bar")
+    SwitchRow("Block tab bar", Prefs.tabStyle == "block", "A filled block marks the tab you’re on") { Prefs.setTabStyle(if (it) "block" else "classic") }
+    SwitchRow("Counts on tabs", Prefs.tabCounts, "How much is waiting in each tab", Prefs::setTabCounts)
     SubLabel("Week strip")
+    val place = when {
+        Prefs.weekStripHidden -> "hidden"
+        Prefs.weekStripTop -> "top"
+        else -> "bottom"
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = GUTTER, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf("bottom" to "Bottom", "top" to "Top", "hidden" to "Hidden").forEach { (id, label) ->
+            Choice(label, place == id, Modifier.weight(1f)) {
+                Prefs.setWeekStripHidden(id == "hidden")
+                if (id != "hidden") Prefs.setWeekStripTop(id == "top")
+                Ui.stripOpen = false
+            }
+        }
+    }
+    if (place == "hidden") Txt("Tap the strip mark next to the date to show it.", Type.caption, c.inkMuted, Modifier.padding(horizontal = GUTTER))
     Row(Modifier.fillMaxWidth().padding(horizontal = GUTTER, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("circle" to "Round days", "square" to "Square days").forEach { (id, label) ->
             Choice(label, Prefs.stripShape == id, Modifier.weight(1f)) { Prefs.setStripShape(id) }
         }
-    }
-    SwitchRow("Hide the week strip", Prefs.weekStripHidden, "Tap the week mark next to the date to show it") {
-        Prefs.setWeekStripHidden(it)
-        Ui.stripOpen = false
     }
 }
 

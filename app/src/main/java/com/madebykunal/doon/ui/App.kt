@@ -235,7 +235,7 @@ private fun FloatingAdd() {
         spin.snapTo(-90f)
         spin.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 260f))
     }
-    BoxWithConstraints(Modifier.fillMaxSize().padding(Space.l), contentAlignment = Alignment.BottomEnd) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(GUTTER), contentAlignment = Alignment.BottomEnd) {
         val size = 60.dp
         val maxX = with(density) { (maxWidth - size).toPx() }
         val maxY = with(density) { (maxHeight - size).toPx() }
@@ -306,6 +306,7 @@ private fun selectTab(index: Int) {
 @Composable
 private fun ClassicNav() {
     val c = colors
+    val counts = if (Prefs.tabCounts) tabCounts() else null
     Row(Modifier.fillMaxWidth().background(c.accentDeep).navigationBarsPadding().height(80.dp)) {
         TAB_LABELS.forEachIndexed { index, label ->
             val selected = Nav.tab == index
@@ -315,7 +316,12 @@ private fun ClassicNav() {
                 verticalArrangement = Arrangement.Center,
             ) {
                 val dot by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 600f), label = "dot")
-                Txt(label.uppercase(), Type.nav, c.onAccentDeep.copy(alpha = 0.7f + 0.3f * dot.coerceIn(0f, 1f)), maxLines = 1, unscaled = true)
+                val ink = c.onAccentDeep.copy(alpha = 0.7f + 0.3f * dot.coerceIn(0f, 1f))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Txt(label.uppercase(), Type.nav, ink, maxLines = 1, unscaled = true)
+                    val n = counts?.get(index) ?: 0
+                    if (n > 0) Txt(if (n > 99) "99+" else n.toString(), Type.micro, ink, Modifier.padding(start = 2.dp, bottom = 12.dp), tabularNums = true, unscaled = true)
+                }
                 Box(Modifier.padding(top = 4.dp).size(5.dp).graphicsLayer { scaleX = dot; scaleY = dot; alpha = dot }.background(c.onAccentDeep, CircleShape))
             }
         }
@@ -339,7 +345,7 @@ private fun tabCounts(): List<Int> {
 @Composable
 private fun BlockNav() {
     val c = colors
-    val counts = tabCounts()
+    val counts = if (Prefs.tabCounts) tabCounts() else null
     BoxWithConstraints(Modifier.fillMaxWidth().background(c.bg).hairlineTop(c.hairline).navigationBarsPadding().height(76.dp)) {
         val cell = maxWidth / TAB_LABELS.size
         val x by animateDpAsState(cell * Nav.tab, spring(dampingRatio = 0.72f, stiffness = 520f), label = "tabBlock")
@@ -354,7 +360,7 @@ private fun BlockNav() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Txt(label.uppercase(), Type.nav, ink, maxLines = 1, unscaled = true)
-                    val n = counts[index]
+                    val n = counts?.get(index) ?: 0
                     if (n > 0) Txt(if (n > 99) "99+" else n.toString(), Type.micro, ink, Modifier.padding(start = 2.dp, bottom = 12.dp), tabularNums = true, unscaled = true)
                 }
             }

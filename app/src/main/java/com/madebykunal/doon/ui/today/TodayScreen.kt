@@ -1,5 +1,7 @@
 package com.madebykunal.doon.ui.today
 
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.layout.offset
 import com.madebykunal.doon.ui.theme.HIT_TARGET
 import androidx.compose.ui.graphics.lerp
@@ -167,28 +169,9 @@ private fun DayHeader(date: DateStr) {
         )
     }
     Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
-        Row(Modifier.fillMaxWidth().height(HEADER).padding(start = Space.l, end = Space.xs), verticalAlignment = Alignment.CenterVertically) {
-            if (Prefs.weekStripHidden) {
-                val c = colors
-                val lift by androidx.compose.animation.core.animateFloatAsState(
-                    if (Ui.stripOpen) 1f else 0f,
-                    androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 500f),
-                    label = "weekIcon",
-                )
-                Box(
-                    Modifier.offset(x = (-8).dp).size(HIT_TARGET).tap(pressedScale = 0.85f, haptic = true, label = if (Ui.stripOpen) "Hide the week" else "Show the week") {
-                        Ui.stripOpen = !Ui.stripOpen
-                        if (!Ui.stripOpen) Ui.calendarOpen = false
-                    },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Ic.Week, lerp(c.ink, c.accentText, lift), 22.dp, stroke = 1.7f,
-                        modifier = Modifier.graphicsLayer { scaleY = 1f - 0.12f * lift; translationY = -2.dp.toPx() * lift },
-                    )
-                }
-            }
-            var mode by remember(date) { mutableIntStateOf(0) }
+        Row(Modifier.fillMaxWidth().height(HEADER).padding(start = GUTTER, end = GUTTER - 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (Prefs.weekStripHidden) StripToggle()
+            val mode = Prefs.dayLine % 3
             val local = java.time.LocalDate.parse(date)
             val yearDays = local.lengthOfYear()
             val line = when (mode) {
@@ -198,7 +181,7 @@ private fun DayHeader(date: DateStr) {
             }
             androidx.compose.animation.AnimatedContent(
                 targetState = line,
-                modifier = Modifier.weight(1f).tap(label = "Show more about this day", onLongClick = openMenu) { mode = (mode + 1) % 3 },
+                modifier = Modifier.weight(1f).tap(label = "Show more about this day", onLongClick = openMenu) { Prefs.setDayLine((mode + 1) % 3) },
                 transitionSpec = {
                     (androidx.compose.animation.slideInVertically(tween(260)) { it / 2 } + androidx.compose.animation.fadeIn(tween(200))) togetherWith
                         (androidx.compose.animation.slideOutVertically(tween(200)) { -it / 2 } + androidx.compose.animation.fadeOut(tween(140)))
@@ -207,7 +190,7 @@ private fun DayHeader(date: DateStr) {
             ) { text -> Txt(text.uppercase(), Type.display, maxLines = 1) }
             SettingsButton()
         }
-        Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) { ClearedStamp() }
+        Box(Modifier.matchParentSize()) { ClearedBanner() }
     }
 }
 
@@ -364,31 +347,56 @@ private fun TodayPill() {
 }
 
 @Composable
-private fun ClearedStamp() {
+private fun StripToggle() {
     val c = colors
+    val open by androidx.compose.animation.core.animateFloatAsState(
+        if (Ui.stripOpen) 1f else 0f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 500f),
+        label = "strip",
+    )
+    val ink = lerp(c.ink, c.accentText, open)
+    Box(
+        Modifier.offset(x = (-14).dp).size(HIT_TARGET).tap(pressedScale = 0.85f, haptic = true, label = if (Ui.stripOpen) "Hide the week strip" else "Show the week strip") {
+            Ui.stripOpen = !Ui.stripOpen
+            if (!Ui.stripOpen) Ui.calendarOpen = false
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Ic.Strip, ink, 22.dp, stroke = 1.8f)
+            Icon(Ic.ChevronDown, ink, 12.dp, stroke = 2.6f, modifier = Modifier.offset(y = (-4).dp).graphicsLayer { rotationZ = 180f * open })
+        }
+    }
+}
+
+@Composable
+private fun ClearedBanner() {
+    val c = colors
+    val view = androidx.compose.ui.platform.LocalView.current
     val cleared = Ui.cleared
     val seen = remember { mutableIntStateOf(cleared) }
-    val alpha = remember { Animatable(0f) }
-    val scale = remember { Animatable(1f) }
+    val enter = remember { Animatable(0f) }
+    val leave = remember { Animatable(0f) }
     LaunchedEffect(cleared) {
         if (cleared == seen.intValue) return@LaunchedEffect
         seen.intValue = cleared
-        scale.snapTo(1.6f)
-        launch { scale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 400f)) }
-        alpha.animateTo(1f, tween(110))
-        delay(1200)
-        alpha.animateTo(0f, tween(160))
+        leave.snapTo(0f)
+        enter.snapTo(0f)
+        view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        enter.animateTo(1f, tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        delay(1400)
+        leave.animateTo(1f, tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        enter.snapTo(0f)
     }
-    if (alpha.value == 0f) return
-    Box(
-        Modifier.padding(end = Space.xxl).graphicsLayer {
-            this.alpha = alpha.value
-            rotationZ = -8f
-            scaleX = scale.value
-            scaleY = scale.value
-        }.border(2.5.dp, c.accentText, RectangleShape).padding(horizontal = Space.m, vertical = Space.xs),
+    if (enter.value == 0f) return
+    Row(
+        Modifier.fillMaxSize().drawWithContent {
+            clipRect(left = size.width * leave.value, right = size.width * enter.value) { this@drawWithContent.drawContent() }
+        }.background(c.accent).padding(horizontal = GUTTER),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Txt("CLEARED ✓", Type.nav, c.accentText)
+        Txt("DAY CLEARED", Type.display, c.onAccent, Modifier.weight(1f).graphicsLayer { translationX = (1f - enter.value) * -24.dp.toPx() }, maxLines = 1)
+        Txt("NOTHING LEFT", Type.label, c.onAccent.copy(alpha = 0.8f), maxLines = 1)
     }
 }
 

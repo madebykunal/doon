@@ -39,7 +39,7 @@ object Space {
 val GUTTER = 20.dp
 val ROW_MIN_HEIGHT = 52.dp
 val HIT_TARGET = 44.dp
-val CHECKBOX_SIZE = 24.dp
+val CHECKBOX_SIZE = 20.dp
 val RADIUS_CARD = 16.dp
 val RADIUS_DOCK = 24.dp
 val DOCK_HEIGHT = 60.dp

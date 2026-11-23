@@ -21,67 +21,62 @@
             android:id="@+id/content"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="horizontal">
+                android:fontFamily="@font/inter_semibold"
+                android:letterSpacing="0.12"
+                android:maxLines="1"
+                android:text="SOON"
+                android:textColor="@color/widget_muted"
+                android:textSize="10dp" />
 
-                <FrameLayout
-                    android:layout_width="26dp"
-                    android:layout_height="26dp">
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/barlow_condensed_medium"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:textAllCaps="true"
+                android:textColor="@color/widget_ink"
+                android:textSize="18dp" />
 
-                    <ImageView
-                        android:id="@+id/emoji_bg"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:src="@drawable/widget_circle" />
-
-                    <TextView
-                        android:id="@+id/emoji"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:textSize="14dp" />
-                </FrameLayout>
-
-                <TextView
-                    android:id="@+id/title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_ink"
-                    android:textSize="14dp" />
-            </LinearLayout>
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
             <TextView
                 android:id="@+id/value"
                 android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:autoSizeMaxTextSize="52dp"
-                android:autoSizeMinTextSize="16dp"
+                android:layout_height="60dp"
+                android:autoSizeMaxTextSize="60dp"
+                android:autoSizeMinTextSize="20dp"
                 android:autoSizeStepGranularity="1dp"
                 android:autoSizeTextType="uniform"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
+                android:fontFamily="@font/barlow_condensed_medium"
+                android:gravity="start|bottom"
                 android:includeFontPadding="false"
                 android:maxLines="1" />
 
             <TextView
                 android:id="@+id/unit"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/inter_semibold"
+                android:letterSpacing="0.12"
                 android:maxLines="1"
+                android:textAllCaps="true"
                 android:textColor="@color/widget_muted"
-                android:textSize="13dp" />
+                android:textSize="10dp" />
         </LinearLayout>
 
         <TextView
@@ -89,10 +84,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
-            android:padding="12dp"
+            android:padding="16dp"
             android:text="Add a countdown in Doon"
             android:textColor="@color/widget_muted"
-            android:textSize="14dp"
+            android:textSize="13dp"
             android:visibility="gone" />
     </FrameLayout>
 </FrameLayout>

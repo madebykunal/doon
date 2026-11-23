@@ -367,6 +367,8 @@ fun HabitDetailScreen(id: String) {
 @Composable
 private fun HabitGrid(width: Dp, today: DateStr, weekStartsOn: Int, stateOf: (DateStr) -> DayState, onPressDay: (DateStr) -> Unit) {
     val c = colors
+    val press by androidx.compose.runtime.rememberUpdatedState(onPressDay)
+    val view = androidx.compose.ui.platform.LocalView.current
     val label = 16.dp
     val gridWidth = width - label
     val weeks = minOf(26, maxOf(1, (gridWidth / 20.dp).toInt()))
@@ -388,7 +390,10 @@ private fun HabitGrid(width: Dp, today: DateStr, weekStartsOn: Int, stateOf: (Da
                     val row = (pos.y / p).toInt()
                     if (week !in 0 until weeks || row !in 0..6) return@detectTapGestures
                     val date = Dates.addDays(first, week * 7 + row)
-                    if (date <= today) onPressDay(date)
+                    if (date <= today) {
+                        view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+                        press(date)
+                    }
                 }
             },
         ) {
