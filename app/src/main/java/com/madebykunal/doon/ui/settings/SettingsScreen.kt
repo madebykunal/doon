@@ -102,17 +102,6 @@ private val CATEGORIES = listOf(
     "about" to "About",
 )
 
-private val HINTS = mapOf(
-    "general" to "Week start, reminders, sounds",
-    "appearance" to "Colour, theme, font, tab bar, week strip",
-    "todos" to "Finished to-dos, notes, rolling over",
-    "lists" to "Counts on lists and folders",
-    "soon" to "Past countdowns",
-    "habits" to "The last 7 days",
-    "permissions" to "What Doon may do, and why",
-    "about" to "Version, your data, welcome page",
-    "developer" to "Test data",
-)
 
 @Composable
 fun SettingsScreen() {
@@ -139,13 +128,12 @@ fun SettingsScreen() {
                     Modifier.fillMaxWidth()
                         .graphicsLayer { alpha = shown.value; translationX = (1f - shown.value) * 40.dp.toPx() }
                         .tap(pressedColor = c.hairline, label = label) { Nav.push(Route.SettingsPage(id)) }
-                        .heightIn(min = 76.dp).padding(horizontal = GUTTER, vertical = Space.s),
+                        .heightIn(min = 64.dp).padding(horizontal = GUTTER),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Space.m),
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Txt(label.uppercase(), Type.listName.copy(fontSize = 28.sp, lineHeight = 32.sp), maxLines = 1)
-                        HINTS[id]?.let { Txt(it, Type.caption, c.inkMuted, maxLines = 1) }
                     }
                     if (id == "permissions" && missing > 0) Box(Modifier.size(8.dp).background(c.accentText, CircleShape))
                     Icon(Ic.ChevronRight, c.inkMuted, 22.dp)
@@ -182,7 +170,7 @@ fun SettingsPage(id: String) {
                         SettingRow("Version", right = { Txt(BuildConfig.VERSION_NAME, Type.secondary, colors.inkMuted) })
                         SubLabel("Doon")
                         SettingRow("Your data", "Everything stays on this phone. Doon has no account, no tracking and no internet access.")
-                        SettingRow("Onboarding", "See the welcome page again", right = { Icon(Ic.ChevronRight, colors.inkMuted, 20.dp) }) { Prefs.setOnboarded(false) }
+                        SettingRow("Onboarding", right = { Icon(Ic.ChevronRight, colors.inkMuted, 20.dp) }) { Prefs.setOnboarded(false) }
                     }
                     "developer" -> SettingRow("Seed performance data", "2 000 to-dos, 30 lists, 50 countdowns") {
                         Seed.performance(Ui.today)
@@ -237,12 +225,10 @@ private fun TodosPage() {
         Choice("Show the note", Prefs.todoNote == "text", Modifier.weight(1f)) { Prefs.setTodoNote("text") }
         Choice("Show a mark", Prefs.todoNote == "icon", Modifier.weight(1f)) { Prefs.setTodoNote("icon") }
     }
-    Txt(
-        if (Prefs.todoNote == "text") "The first lines of a note show under the to-do." else "A small mark at the edge. Tap it to open the note.",
-        Type.caption, colors.inkMuted, Modifier.padding(horizontal = GUTTER).padding(bottom = Space.s),
-    )
     SubLabel("New day")
     SwitchRow("Roll over unfinished to-dos", Prefs.rollover, "Moves them to today when a new day starts", Prefs::setRollover)
+    SubLabel("Widget")
+    SwitchRow("Keep finished to-dos in the widget", Prefs.widgetKeepDone, null, Prefs::setWidgetKeepDone)
 }
 
 @Composable
@@ -315,7 +301,6 @@ private fun AppearancePage(onCustom: () -> Unit) {
             Choice(label, (FONTS.firstOrNull { it.first == Prefs.font }?.first ?: "condensed") == id, Modifier.weight(1f), style = headingSample(id).copy(fontSize = 18.sp, lineHeight = 22.sp)) { Prefs.setFont(id) }
         }
     }
-    Txt("Changes headings, numbers and the tab bar.", Type.caption, c.inkMuted, Modifier.padding(horizontal = GUTTER).padding(top = Space.xs, bottom = Space.s))
     SubLabel("Add button")
     Row(Modifier.fillMaxWidth().padding(horizontal = GUTTER, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("circle" to "Circle", "square" to "Square", "block" to "Block").forEach { (id, label) ->
@@ -340,7 +325,6 @@ private fun AppearancePage(onCustom: () -> Unit) {
             }
         }
     }
-    if (place == "hidden") Txt("Tap the strip mark next to the date to show it.", Type.caption, c.inkMuted, Modifier.padding(horizontal = GUTTER))
     Row(Modifier.fillMaxWidth().padding(horizontal = GUTTER, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("circle" to "Round days", "square" to "Square days").forEach { (id, label) ->
             Choice(label, Prefs.stripShape == id, Modifier.weight(1f)) { Prefs.setStripShape(id) }
@@ -442,7 +426,7 @@ private fun SettingRow(label: String, detail: String? = null, right: (@Composabl
 @Composable
 private fun SwitchRow(label: String, value: Boolean, detail: String?, onChange: (Boolean) -> Unit) {
     val view = androidx.compose.ui.platform.LocalView.current
-    SettingRow(label, detail, right = { Toggle(value) }) {
+    SettingRow(label, right = { Toggle(value) }) {
         view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
         onChange(!value)
     }

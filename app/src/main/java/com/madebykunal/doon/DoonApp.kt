@@ -25,8 +25,8 @@ class DoonApp : Application() {
         if (Db.openError != null) return
         ready = true
         runCatching { ListRepo.seedDefaults() }
-        Live.listen { tables -> if (T.TODOS in tables || T.COUNTDOWNS in tables) Widgets.requestSync() }
-        Prefs.listen { key -> if (key == "accent" || key == "customColor") Widgets.requestSync() }
+        Live.listen { tables -> if (T.TODOS in tables || T.COUNTDOWNS in tables || T.HABITS in tables || T.HABIT_LOGS in tables) Widgets.requestSync() }
+        Prefs.listen { key -> if (key in WIDGET_KEYS) Widgets.requestSync() }
         if (Prefs.rollover) TodoRepo.rollover(Dates.today())
         Reminders.resyncAll()
     }
@@ -60,3 +60,5 @@ class DoonApp : Application() {
         }
     }
 }
+
+private val WIDGET_KEYS = setOf("accent", "customColor", "plusShape", "widgetKeepDone", "weekStartsOn")

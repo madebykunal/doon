@@ -1,5 +1,8 @@
 package com.madebykunal.doon.ui.onboarding
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.draw.clipToBounds
 import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -91,8 +94,10 @@ fun Onboarding() {
             .background(brand).blockTaps()
             .statusBarsPadding().navigationBarsPadding().padding(GUTTER),
     ) {
-        Column(Modifier.align(Alignment.CenterStart), verticalArrangement = Arrangement.spacedBy(Space.m)) {
-            Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(132.dp).padding(bottom = Space.s).rise(0))
+        Column(Modifier.align(Alignment.CenterStart), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            Box(Modifier.offset(x = (-6).dp).size(112.dp).clipToBounds().rise(0), contentAlignment = Alignment.Center) {
+                Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(260.dp))
+            }
             Txt("DOON", Type.display.copy(fontSize = 72.sp, lineHeight = 74.sp), Color.White, Modifier.rise(1), unscaled = true)
             Txt("Make every day count.", Type.body.copy(fontSize = 22.sp, lineHeight = 28.sp), Color.White.copy(alpha = 0.85f), Modifier.rise(2))
         }

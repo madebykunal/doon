@@ -103,6 +103,9 @@ object Prefs {
     @set:JvmName("assign_todoNote")
     var todoNote by mutableStateOf("text")
         private set
+    @set:JvmName("assign_widgetKeepDone")
+    var widgetKeepDone by mutableStateOf(false)
+        private set
     @set:JvmName("assign_onboarded")
     var onboarded by mutableStateOf(false)
         private set
@@ -136,6 +139,7 @@ object Prefs {
         listBigCounts = prefs.getBoolean("listBigCounts", listBigCounts)
         onboarded = prefs.getBoolean("onboarded", onboarded)
         tabCounts = prefs.getBoolean("tabCounts", tabStyle == "block")
+        widgetKeepDone = prefs.getBoolean("widgetKeepDone", widgetKeepDone)
         dayLine = prefs.getInt("dayLine", dayLine)
         todoNote = prefs.getString("todoNote", todoNote)!!
         stripShape = prefs.getString("stripShape", stripShape)!!
@@ -180,6 +184,7 @@ object Prefs {
     fun setListBigCounts(v: Boolean) { listBigCounts = v; saved("listBigCounts") { putBoolean("listBigCounts", v) } }
     fun setStripShape(v: String) { stripShape = v; saved("stripShape") { putString("stripShape", v) } }
     fun setWeekStripHidden(v: Boolean) { weekStripHidden = v; saved("weekStripHidden") { putBoolean("weekStripHidden", v) } }
+    fun setWidgetKeepDone(v: Boolean) { widgetKeepDone = v; saved("widgetKeepDone") { putBoolean("widgetKeepDone", v) } }
     fun setTabCounts(v: Boolean) { tabCounts = v; saved("tabCounts") { putBoolean("tabCounts", v) } }
     fun setDayLine(v: Int) { dayLine = v; saved("dayLine") { putInt("dayLine", v) } }
     fun setTodoNote(v: String) { todoNote = v; saved("todoNote") { putString("todoNote", v) } }

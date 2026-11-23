@@ -114,6 +114,7 @@ class MainActivity : ComponentActivity() {
                 Editor.openComposer(Home.Day(Ui.today), Where.Bottom)
             }
             "countdowns" -> Nav.open(2)
+            "habits" -> Nav.open(3)
             "countdown" -> Nav.open(2, Route.CountdownDetail(arg))
             "day" -> if (Dates.isDateStr(arg)) {
                 Ui.selectedDate = arg
