@@ -1,8 +1,19 @@
 package com.madebykunal.doon.desktop
 
+import android.content.Context
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,12 +23,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -25,78 +45,338 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.madebykunal.doon.data.CountdownRepo
+import com.madebykunal.doon.data.Db
+import com.madebykunal.doon.data.HabitRepo
+import com.madebykunal.doon.data.Home
+import com.madebykunal.doon.data.ListRepo
+import com.madebykunal.doon.data.Live
+import com.madebykunal.doon.data.T
+import com.madebykunal.doon.data.TodoRepo
+import com.madebykunal.doon.data.Where
 import com.madebykunal.doon.lib.Dates
+import com.madebykunal.doon.notify.Reminders
+import com.madebykunal.doon.state.DialogAction
+import com.madebykunal.doon.state.Dialogs
+import com.madebykunal.doon.state.Editor
+import com.madebykunal.doon.state.Nav
+import com.madebykunal.doon.state.Prefs
+import com.madebykunal.doon.state.Route
+import com.madebykunal.doon.state.SheetRoute
+import com.madebykunal.doon.state.Snack
+import com.madebykunal.doon.state.Ui
+import com.madebykunal.doon.ui.components.DialogHost
+import com.madebykunal.doon.ui.components.EmptyState
+import com.madebykunal.doon.ui.components.SheetHost
+import com.madebykunal.doon.ui.components.SnackbarHost
+import com.madebykunal.doon.ui.components.Txt
+import com.madebykunal.doon.ui.components.tap
+import com.madebykunal.doon.ui.countdowns.CountdownDetailScreen
+import com.madebykunal.doon.ui.countdowns.CountdownsScreen
+import com.madebykunal.doon.ui.habits.HabitDetailScreen
+import com.madebykunal.doon.ui.habits.HabitsScreen
+import com.madebykunal.doon.ui.lists.ListDetailScreen
+import com.madebykunal.doon.ui.lists.ListsScreen
+import com.madebykunal.doon.ui.sheets.SheetContent
+import com.madebykunal.doon.ui.theme.DoonTheme
+import com.madebykunal.doon.ui.theme.Space
+import com.madebykunal.doon.ui.theme.Type
+import com.madebykunal.doon.ui.theme.colors
+import com.madebykunal.doon.ui.today.TodayScreen
+import com.madebykunal.doon.ui.today.WeekStripBar
+import com.madebykunal.doon.ui.todos.DragGhost
+import com.madebykunal.doon.ui.todos.QuickAdd
+import kotlinx.coroutines.delay
 import java.awt.Dimension
+import kotlin.math.roundToInt
 
-private val isMac = System.getProperty("os.name").lowercase().contains("mac")
+val isMac = System.getProperty("os.name").lowercase().contains("mac")
+const val DESKTOP_VERSION = "1.0.0"
+private val TABS = listOf("Today", "Lists", "Soon", "Habits")
+
+fun pressPlus() {
+    when (val route = Nav.stacks[Nav.tab].lastOrNull()) {
+        is Route.ListDetail -> Editor.openComposer(Home.InList(route.id), Where.Bottom)
+        else -> when (Nav.tab) {
+            0 -> Editor.openComposer(Home.Day(Ui.selectedDate), Where.Bottom)
+            1 -> Dialogs.show(
+                "Create",
+                actions = listOf(
+                    DialogAction("New list", "primary") { Nav.openSheet(SheetRoute.ListEditor(mode = "list")) },
+                    DialogAction("New folder") { Nav.openSheet(SheetRoute.ListEditor(mode = "group")) },
+                    DialogAction("Cancel", "cancel"),
+                ),
+            )
+            2 -> Nav.openSheet(SheetRoute.CountdownEditor())
+            else -> Nav.openSheet(SheetRoute.HabitEditor())
+        }
+    }
+}
+
+private fun openSettings() {
+    if (Nav.overlay.isEmpty()) Nav.push(Route.Settings)
+}
 
 private fun shortcut(event: KeyEvent): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
     val command = if (isMac) event.isMetaPressed else event.isCtrlPressed
-    if (!command) return false
+    if (!command) {
+        if (event.key == Key.Escape && Nav.canGoBack()) {
+            Nav.back()
+            return true
+        }
+        return false
+    }
     when (event.key) {
-        Key.N -> runCatching { DesktopUi.addFocus.requestFocus() }
-        Key.T -> DesktopUi.goToday()
-        Key.LeftBracket, Key.DirectionLeft -> DesktopUi.shiftDay(-1)
-        Key.RightBracket, Key.DirectionRight -> DesktopUi.shiftDay(1)
+        Key.N -> pressPlus()
+        Key.T -> {
+            Nav.open(0)
+            Ui.selectedDate = Ui.today
+        }
+        Key.One -> Nav.open(0)
+        Key.Two -> Nav.open(1)
+        Key.Three -> Nav.open(2)
+        Key.Four -> Nav.open(3)
+        Key.Comma -> openSettings()
+        Key.LeftBracket -> if (Nav.tab == 0) Ui.selectedDate = Dates.addDays(Ui.selectedDate, -1) else return false
+        Key.RightBracket -> if (Nav.tab == 0) Ui.selectedDate = Dates.addDays(Ui.selectedDate, 1) else return false
         else -> return false
     }
     return true
 }
 
+private fun eraseDeleted() {
+    val before = System.currentTimeMillis() - Snack.UNDO_WINDOW_MS * 2
+    runCatching {
+        TodoRepo.eraseDeletedText(before)
+        HabitRepo.eraseDeleted(before)
+    }
+}
+
+private fun dayChanged() {
+    Ui.refreshToday()
+    if (Prefs.rollover) TodoRepo.rollover(Dates.today())
+    Reminders.reschedule()
+}
+
 fun main() {
     if (isMac) System.setProperty("apple.awt.application.appearance", "system")
+    Prefs.load(Context())
     Db.open()
+    runCatching { ListRepo.seedDefaults() }
+    if (Prefs.rollover) TodoRepo.rollover(Dates.today())
+    eraseDeleted()
+    Reminders.reschedule()
+    Live.listen { tables -> if (T.TODOS in tables || T.COUNTDOWNS in tables) Reminders.reschedule() }
     application {
-        val state = rememberWindowState(width = 1120.dp, height = 780.dp)
-        Window(onCloseRequest = ::exitApplication, state = state, title = "Doon", onPreviewKeyEvent = ::shortcut) {
+        val state = rememberWindowState(width = 1180.dp, height = 800.dp)
+        Window(
+            onCloseRequest = {
+                Editor.commitAll()
+                eraseDeleted()
+                exitApplication()
+            },
+            state = state,
+            title = "Doon",
+            onPreviewKeyEvent = ::shortcut,
+        ) {
             LaunchedEffect(Unit) {
-                window.minimumSize = Dimension(880, 600)
+                window.minimumSize = Dimension(940, 620)
                 if (isMac) {
                     window.rootPane.putClientProperty("apple.awt.fullWindowContent", true)
                     window.rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
                     window.rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
                 }
             }
-            DoonTheme { Shell() }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    delay(Dates.msUntilNextMidnight() + 50)
+                    dayChanged()
+                }
+            }
+            DoonTheme {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val config = Configuration(maxWidth.value.roundToInt(), maxHeight.value.roundToInt())
+                    CompositionLocalProvider(LocalConfiguration provides config) { Root() }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun Shell() {
-    Row(Modifier.fillMaxSize()) {
-        Sidebar()
-        TodayScreen(Modifier.weight(1f))
+private fun Root() {
+    val c = colors
+    Box(Modifier.fillMaxSize().background(c.bg)) {
+        Row(Modifier.fillMaxSize()) {
+            Sidebar()
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                if (Nav.overlay.isNotEmpty()) DesktopSettings() else Content()
+                if (Nav.overlay.isEmpty() && Editor.composer == null) AddButton(Modifier.align(Alignment.BottomEnd))
+                SnackbarHost(32.dp)
+            }
+        }
+        DragGhost()
+        QuickAdd()
+        SheetHost { SheetContent(it) }
+        DialogHost()
     }
+}
+
+@Composable
+private fun tabCounts(): List<Int> {
+    val today = Ui.today
+    val todos = Live.version(T.TODOS)
+    val countdowns = Live.version(T.COUNTDOWNS)
+    val habits = Live.version(T.HABITS)
+    val logs = Live.version(T.HABIT_LOGS)
+    val onToday = remember(todos, today) { TodoRepo.countOpenOn(today) }
+    val inLists = remember(todos) { ListRepo.counts().values.sum() }
+    val soon = remember(countdowns, today) { CountdownRepo.countUpcoming(today) }
+    val due = remember(habits, logs, today) { HabitRepo.countDue(today) }
+    return listOf(onToday, inLists, soon, due)
 }
 
 @Composable
 private fun Sidebar() {
     val c = colors
-    val version = Live.version("todos")
-    val today = DesktopUi.today
-    val open = remember(version, today) { Todos.on(today).count { !it.completed } }
+    val counts = tabCounts()
+    val settings = Nav.overlay.isNotEmpty()
     Column(
-        Modifier.width(232.dp).fillMaxHeight().background(c.accentDeep).padding(top = if (isMac) 56.dp else 32.dp, start = 28.dp, end = 20.dp, bottom = 28.dp),
+        Modifier.width(232.dp).fillMaxHeight().background(c.accentDeep)
+            .padding(top = if (isMac) 56.dp else 32.dp, start = 28.dp, end = 20.dp, bottom = 24.dp),
     ) {
-        Txt("DOON", Type.display.copy(fontSize = 36.sp, lineHeight = 40.sp), c.onAccentDeep)
-        Box(Modifier.height(48.dp))
-        Row(
-            Modifier.fillMaxWidth().tap(pressedScale = 0.95f) { DesktopUi.goToday() }.padding(vertical = Space.s),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            Box(Modifier.size(6.dp).background(c.onAccentDeep, CircleShape))
-            Txt("TODAY", Type.nav.copy(fontSize = 24.sp, lineHeight = 28.sp), c.onAccentDeep)
-            if (open > 0) Txt(open.toString(), Type.micro, c.onAccentDeep, Modifier.padding(bottom = 12.dp), tabularNums = true)
+        Txt("DOON", Type.display.copy(fontSize = 38.sp, lineHeight = 42.sp), c.onAccentDeep)
+        Box(Modifier.height(40.dp))
+        TABS.forEachIndexed { index, label ->
+            val selected = !settings && Nav.tab == index
+            NavItem(label, selected, counts[index]) {
+                Nav.overlay.clear()
+                if (Nav.tab == index) Nav.stacks[index].clear()
+                Nav.selectTab(index)
+            }
         }
         Box(Modifier.weight(1f))
-        Txt(Dates.format(today, "d MMM yyyy").uppercase(), Type.label, c.onAccentDeep.copy(alpha = 0.6f))
+        NavItem("Settings", settings, 0) { if (settings) Nav.overlay.clear() else openSettings() }
+        Box(Modifier.height(Space.s))
+        Txt(Dates.format(Ui.today, "EEE d MMM").uppercase(), Type.label, c.onAccentDeep.copy(alpha = 0.55f))
+    }
+}
+
+@Composable
+private fun NavItem(label: String, selected: Boolean, count: Int, onClick: () -> Unit) {
+    val c = colors
+    val on by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 500f), label = "nav")
+    Row(
+        Modifier.fillMaxWidth().tap(pressedScale = 0.95f, label = label, onClick = onClick).padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(14.dp * on).height(3.dp).background(c.onAccentDeep))
+        Box(Modifier.width(10.dp * on))
+        Txt(label.uppercase(), Type.nav.copy(fontSize = 24.sp, lineHeight = 28.sp), c.onAccentDeep.copy(alpha = 0.6f + 0.4f * on), maxLines = 1)
+        if (count > 0) {
+            Txt(if (count > 99) "99+" else count.toString(), Type.micro, c.onAccentDeep.copy(alpha = 0.6f + 0.4f * on), Modifier.padding(start = 3.dp, bottom = 14.dp), tabularNums = true)
+        }
+    }
+}
+
+@Composable
+private fun Content() {
+    val holder = rememberSaveableStateHolder()
+    AnimatedContent(
+        targetState = Nav.tab,
+        transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+        label = "section",
+    ) { tab ->
+        holder.SaveableStateProvider("tab$tab") {
+            when (tab) {
+                0 -> TodayPane()
+                else -> TwoPane(tab)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayPane() {
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = 860.dp).fillMaxHeight()) { TodayScreen() }
+        }
+        if (!Prefs.weekStripTop && !Prefs.weekStripHidden) WeekStripBar()
+    }
+}
+
+@Composable
+private fun TwoPane(tab: Int) {
+    val c = colors
+    val route = Nav.stacks[tab].lastOrNull()
+    Row(Modifier.fillMaxSize()) {
+        Box(Modifier.width(420.dp).fillMaxHeight().drawBehind {
+            drawLine(c.hairline, Offset(size.width - 0.5f, 0f), Offset(size.width - 0.5f, size.height), 1f)
+        }) {
+            when (tab) {
+                1 -> ListsScreen()
+                2 -> CountdownsScreen()
+                else -> HabitsScreen()
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+            AnimatedContent(
+                targetState = route,
+                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(100)) },
+                label = "detail",
+            ) { r ->
+                Box(Modifier.widthIn(max = 820.dp).fillMaxSize()) {
+                    when (r) {
+                        is Route.ListDetail -> ListDetailScreen(r.id)
+                        is Route.CountdownDetail -> CountdownDetailScreen(r.id)
+                        is Route.HabitDetail -> HabitDetailScreen(r.id)
+                        else -> EmptyState(
+                            when (tab) {
+                                1 -> "Pick a list"
+                                2 -> "Pick a countdown"
+                                else -> "Pick a habit"
+                            },
+                            "It opens here.",
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddButton(modifier: Modifier) {
+    val c = colors
+    val shape = Prefs.plusShape
+    val turn by animateFloatAsState(if (Editor.composer != null) 45f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "plus")
+    val lift by animateDpAsState(6.dp, label = "lift")
+    Box(
+        modifier.padding(28.dp).size(60.dp)
+            .then(
+                when (shape) {
+                    "square" -> Modifier.shadow(lift, RectangleShape).background(c.accent)
+                    "block" -> Modifier.drawBehind { drawRect(c.accentDeep, Offset(6.dp.toPx(), 6.dp.toPx()), size) }.background(c.accent)
+                    else -> Modifier.shadow(lift, CircleShape).background(c.accent, CircleShape)
+                },
+            )
+            .tap(pressedScale = 0.88f, label = "Add", onClick = ::pressPlus),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(22.dp).graphicsLayer { rotationZ = turn }) {
+            val w = 2.75.dp.toPx()
+            val mid = size.width / 2
+            drawLine(c.onAccent, Offset(0f, mid), Offset(size.width, mid), w)
+            drawLine(c.onAccent, Offset(mid, 0f), Offset(mid, size.height), w)
+        }
     }
 }

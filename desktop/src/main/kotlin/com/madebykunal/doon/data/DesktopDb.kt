@@ -1,16 +1,43 @@
-package com.madebykunal.doon.desktop
+package com.madebykunal.doon.data
 
+import android.content.ContentValues
+import android.database.Cursor
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableIntStateOf
-import com.madebykunal.doon.lib.DateStr
-import com.madebykunal.doon.lib.FractionalIndex
 import java.io.File
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.PreparedStatement
-import java.sql.ResultSet
 import java.util.UUID
-import java.util.prefs.Preferences
+
+object T {
+    const val TODOS = "todos"
+    const val LISTS = "lists"
+    const val GROUPS = "list_groups"
+    const val SERIES = "series"
+    const val COUNTDOWNS = "countdowns"
+    const val HABITS = "habits"
+    const val HABIT_LOGS = "habit_logs"
+}
+
+object Live {
+    private val versions = HashMap<String, MutableIntState>()
+    private val listeners = mutableListOf<(Set<String>) -> Unit>()
+
+    private fun state(table: String) = versions.getOrPut(table) { mutableIntStateOf(0) }
+
+    fun version(table: String): Int = state(table).intValue
+
+    fun changed(vararg tables: String) {
+        tables.forEach { state(it).intValue++ }
+        val set = tables.toSet()
+        listeners.forEach { it(set) }
+    }
+
+    fun listen(listener: (Set<String>) -> Unit) {
+        listeners.add(listener)
+    }
+}
 
 private val SCHEMA_V1 = listOf(
     """CREATE TABLE `countdowns` (`id` text PRIMARY KEY NOT NULL, `title` text NOT NULL, `emoji` text NOT NULL, `color` text NOT NULL, `kind` text NOT NULL, `target_date` text NOT NULL, `target_time` text, `birth_year` integer, `show_in_widget` integer DEFAULT 1 NOT NULL, `widget_position` text NOT NULL, `show_on_calendar` integer DEFAULT 0 NOT NULL, `notify` text NOT NULL, `notification_ids` text NOT NULL, `archived_at` integer, `created_at` integer NOT NULL, `updated_at` integer NOT NULL, `deleted_at` integer)""",
@@ -43,21 +70,14 @@ private val SCHEMA_V5 = listOf(
     "ALTER TABLE `habits` ADD `cue` text",
 )
 
-private val SCHEMA = SCHEMA_V1 + SCHEMA_V2 + SCHEMA_V3 + SCHEMA_V4 + SCHEMA_V5
+private val MIGRATIONS = listOf(SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5)
 private const val VERSION = 5
-private const val UNDO_MS = 6_000L
-
-object Live {
-    private val versions = HashMap<String, MutableIntState>()
-    private fun state(table: String) = versions.getOrPut(table) { mutableIntStateOf(0) }
-    fun version(table: String): Int = state(table).intValue
-    fun changed(table: String) { state(table).intValue++ }
-}
 
 object Db {
     private lateinit var conn: Connection
+    private var depth = 0
 
-    private fun dataDir(): File {
+    fun dataDir(): File {
         val home = System.getProperty("user.home")
         val os = System.getProperty("os.name").lowercase()
         val dir = when {
@@ -74,17 +94,41 @@ object Db {
         conn.createStatement().use {
             it.execute("PRAGMA foreign_keys = ON")
             it.execute("PRAGMA journal_mode = WAL")
+            it.execute("PRAGMA synchronous = NORMAL")
             it.execute("PRAGMA secure_delete = ON")
         }
-        val version = one("PRAGMA user_version") { it.getInt(1) } ?: 0
-        if (version == 0) {
-            conn.autoCommit = false
-            conn.createStatement().use { st -> SCHEMA.forEach(st::execute) }
+        val from = one("PRAGMA user_version") { it.getInt(0) } ?: 0
+        if (from < VERSION) tx {
+            for (level in from until VERSION) MIGRATIONS[level].forEach { sql -> conn.createStatement().use { it.execute(sql) } }
             conn.createStatement().use { it.execute("PRAGMA user_version = $VERSION") }
+        }
+    }
+
+    val db: Db get() = this
+
+    fun delete(table: String, where: String, args: Array<String>): Int =
+        conn.prepareStatement("DELETE FROM `$table` WHERE $where").use { st ->
+            bind(st, args.toList())
+            st.executeUpdate()
+        }
+
+    fun uuid(): String = UUID.randomUUID().toString()
+
+    fun <T> tx(block: () -> T): T {
+        if (depth > 0) return block()
+        conn.autoCommit = false
+        depth++
+        try {
+            val result = block()
             conn.commit()
+            return result
+        } catch (e: Throwable) {
+            conn.rollback()
+            throw e
+        } finally {
+            depth--
             conn.autoCommit = true
         }
-        exec("DELETE FROM todos WHERE deleted_at IS NOT NULL AND deleted_at < ?", listOf(System.currentTimeMillis() - UNDO_MS * 2))
     }
 
     private fun bind(st: PreparedStatement, args: List<Any?>) {
@@ -97,86 +141,72 @@ object Db {
         }
     }
 
-    fun <T> query(sql: String, args: List<Any?> = emptyList(), map: (ResultSet) -> T): List<T> =
+    fun <T> query(sql: String, args: List<Any?> = emptyList(), map: (Cursor) -> T): List<T> =
         conn.prepareStatement(sql).use { st ->
             bind(st, args)
-            st.executeQuery().use { rs -> buildList { while (rs.next()) add(map(rs)) } }
+            st.executeQuery().use { rs ->
+                val c = Cursor(rs)
+                buildList { while (rs.next()) add(map(c)) }
+            }
         }
 
-    fun <T> one(sql: String, args: List<Any?> = emptyList(), map: (ResultSet) -> T): T? = query(sql, args, map).firstOrNull()
+    fun <T> one(sql: String, args: List<Any?> = emptyList(), map: (Cursor) -> T): T? =
+        query(if (sql.startsWith("PRAGMA")) sql else "$sql LIMIT 1", args, map).firstOrNull()
 
     fun exec(sql: String, args: List<Any?> = emptyList()) {
         conn.prepareStatement(sql).use { st ->
             bind(st, args)
+            st.execute()
+        }
+    }
+
+    fun update(table: String, values: ContentValues, where: String, args: List<String>): Int {
+        val keys = values.entries.keys.toList()
+        val sql = "UPDATE `$table` SET " + keys.joinToString(", ") { "`$it` = ?" } + " WHERE $where"
+        return conn.prepareStatement(sql).use { st ->
+            bind(st, keys.map { values.entries[it] } + args)
             st.executeUpdate()
         }
     }
 
-    fun uuid(): String = UUID.randomUUID().toString()
+    fun insert(table: String, values: ContentValues, ignoreConflict: Boolean = false): Long {
+        val keys = values.entries.keys.toList()
+        val verb = if (ignoreConflict) "INSERT OR IGNORE" else "INSERT"
+        val sql = "$verb INTO `$table` (" + keys.joinToString(", ") { "`$it`" } + ") VALUES (" + keys.joinToString(", ") { "?" } + ")"
+        return conn.prepareStatement(sql).use { st ->
+            bind(st, keys.map { values.entries[it] })
+            st.executeUpdate().toLong()
+        }
+    }
+
+    fun checkpoint() {
+        conn.createStatement().use { it.execute("PRAGMA wal_checkpoint(TRUNCATE)") }
+    }
+
+    fun placeholders(n: Int): String = List(n) { "?" }.joinToString(",")
+
+    fun likeArg(term: String): String = "%" + term.replace(Regex("[\\\\%_]")) { "\\" + it.value } + "%"
 }
 
-data class Todo(val id: String, val text: String, val position: String, val completed: Boolean, val description: String?)
+fun Cursor.str(name: String): String = getString(getColumnIndexOrThrow(name))
+fun Cursor.strOrNull(name: String): String? = getColumnIndexOrThrow(name).let { if (isNull(it)) null else getString(it) }
+fun Cursor.long(name: String): Long = getLong(getColumnIndexOrThrow(name))
+fun Cursor.longOrNull(name: String): Long? = getColumnIndexOrThrow(name).let { if (isNull(it)) null else getLong(it) }
+fun Cursor.int(name: String): Int = getInt(getColumnIndexOrThrow(name))
+fun Cursor.intOrNull(name: String): Int? = getColumnIndexOrThrow(name).let { if (isNull(it)) null else getInt(it) }
+fun Cursor.bool(name: String): Boolean = getInt(getColumnIndexOrThrow(name)) != 0
+fun Cursor.optStr(name: String): String? = getColumnIndex(name).let { if (it < 0 || isNull(it)) null else getString(it) }
 
-object Todos {
-    private const val LIVE = "deleted_at IS NULL AND is_heading = 0"
-
-    fun on(date: DateStr): List<Todo> = Db.query(
-        "SELECT id, text, position, completed_at, description FROM todos WHERE date = ? AND $LIVE ORDER BY position, id",
-        listOf(date),
-    ) { Todo(it.getString(1), it.getString(2), it.getString(3), it.getObject(4) != null, it.getString(5)) }
-
-    fun openDates(from: DateStr, to: DateStr): Set<String> =
-        Db.query("SELECT DISTINCT date FROM todos WHERE date BETWEEN ? AND ? AND completed_at IS NULL AND $LIVE", listOf(from, to)) { it.getString(1) }.toHashSet()
-
-    fun add(date: DateStr, text: String): String {
-        val last = Db.one("SELECT position FROM todos WHERE date = ? AND deleted_at IS NULL ORDER BY position DESC", listOf(date)) { it.getString(1) }
-        val id = Db.uuid()
-        val now = System.currentTimeMillis()
-        Db.exec(
-            "INSERT INTO todos (id, text, date, position, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-            listOf(id, text, date, FractionalIndex.between(last, null), now, now),
-        )
-        Live.changed("todos")
-        return id
-    }
-
-    fun setDone(id: String, done: Boolean) {
-        val now = System.currentTimeMillis()
-        Db.exec("UPDATE todos SET completed_at = ?, updated_at = ? WHERE id = ?", listOf(if (done) now else null, now, id))
-        Live.changed("todos")
-    }
-
-    fun rename(id: String, text: String) {
-        Db.exec("UPDATE todos SET text = ?, updated_at = ? WHERE id = ?", listOf(text, System.currentTimeMillis(), id))
-        Live.changed("todos")
-    }
-
-    fun move(id: String, date: DateStr) {
-        val last = Db.one("SELECT position FROM todos WHERE date = ? AND deleted_at IS NULL ORDER BY position DESC", listOf(date)) { it.getString(1) }
-        Db.exec("UPDATE todos SET date = ?, position = ?, updated_at = ? WHERE id = ?", listOf(date, FractionalIndex.between(last, null), System.currentTimeMillis(), id))
-        Live.changed("todos")
-    }
-
-    fun delete(id: String) {
-        Db.exec("UPDATE todos SET deleted_at = ? WHERE id = ?", listOf(System.currentTimeMillis(), id))
-        Live.changed("todos")
-    }
-
-    fun restore(id: String) {
-        Db.exec("UPDATE todos SET deleted_at = NULL WHERE id = ?", listOf(id))
-        Live.changed("todos")
-    }
-
-    fun erase(id: String) {
-        Db.exec("DELETE FROM todos WHERE id = ? AND deleted_at IS NOT NULL", listOf(id))
-    }
-}
-
-object Settings {
-    private val node = Preferences.userRoot().node("com/madebykunal/doon")
-    fun get(key: String, fallback: String): String = node.get(key, fallback)
-    fun put(key: String, value: String) {
-        node.put(key, value)
-        Live.changed("prefs")
+fun values(vararg pairs: Pair<String, Any?>): ContentValues = ContentValues().apply {
+    pairs.forEach { (k, v) ->
+        when (v) {
+            null -> putNull(k)
+            is String -> put(k, v)
+            is Int -> put(k, v)
+            is Long -> put(k, v)
+            is Boolean -> put(k, if (v) 1 else 0)
+            is Double -> put(k, v)
+            else -> put(k, v.toString())
+        }
     }
 }
