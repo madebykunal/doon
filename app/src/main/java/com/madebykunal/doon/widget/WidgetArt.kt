@@ -72,14 +72,15 @@ object WidgetArt {
     }
 
     fun plus(context: Context, sizeDp: Float): Bitmap {
-        val side = px(context, sizeDp).roundToInt()
+        var side = px(context, sizeDp).roundToInt()
+        var w = maxOf(2, (side * 0.12f).roundToInt())
+        if ((side - w) % 2 != 0) side += 1
         val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-        val w = side * 0.115f
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        val paint = Paint().apply { color = Color.WHITE; isAntiAlias = false }
         val canvas = Canvas(bitmap)
-        val mid = side / 2f
-        canvas.drawRect(0f, mid - w / 2, side.toFloat(), mid + w / 2, paint)
-        canvas.drawRect(mid - w / 2, 0f, mid + w / 2, side.toFloat(), paint)
+        val start = (side - w) / 2
+        canvas.drawRect(0f, start.toFloat(), side.toFloat(), (start + w).toFloat(), paint)
+        canvas.drawRect(start.toFloat(), 0f, (start + w).toFloat(), side.toFloat(), paint)
         return bitmap
     }
 

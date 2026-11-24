@@ -147,6 +147,13 @@ object Widgets {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
+    fun quickAdd(context: Context): PendingIntent = PendingIntent.getActivity(
+        context, 1,
+        Intent(context, com.madebykunal.doon.ui.todos.QuickAddActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     private fun openTemplate(context: Context, widgetId: Int): PendingIntent = PendingIntent.getActivity(
         context, widgetId,
         Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW).setData(Uri.parse("doon-open://template/$widgetId"))
@@ -199,7 +206,7 @@ object Widgets {
         v.art(context, R.id.label, WidgetArt.text(context, "TODAY", 24f, 0.03f), look.ink)
         v.paint(context, R.id.add_bg, look.accent)
         v.art(context, R.id.add_plus, WidgetArt.plus(context, 16f), look.onAccent)
-        v.setOnClickPendingIntent(R.id.add, open(context, "add"))
+        v.setOnClickPendingIntent(R.id.add, quickAdd(context))
         v.setOnClickPendingIntent(R.id.header, open(context, "today"))
         v.adapter(context, R.id.list, "todos", id)
         v.setEmptyView(R.id.list, R.id.empty)
@@ -231,56 +238,36 @@ object Widgets {
         return o.getInt(if (portrait) AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
     }
 
-    private const val WIDE_DP = 140
+    fun heightOf(context: Context, manager: AppWidgetManager, id: Int): Int {
+        val o = manager.getAppWidgetOptions(id)
+        val portrait = context.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+        return o.getInt(if (portrait) AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+    }
+
+    private const val ROUND_UNDER_DP = 140
 
     fun addViews(context: Context, manager: AppWidgetManager, id: Int, look: Look): RemoteViews {
         val shape = Prefs.plusShape
         val v = RemoteViews(context.packageName, if (shape == "block") R.layout.widget_add_block else R.layout.widget_add)
-        val width = widthOf(context, manager, id)
-        val wide = width >= WIDE_DP
-        if (!wide && Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(R.id.bar, 52f, TypedValue.COMPLEX_UNIT_DIP)
+        val narrow = widthOf(context, manager, id) in 1 until ROUND_UNDER_DP
+        if (narrow && Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(R.id.bar, 52f, TypedValue.COMPLEX_UNIT_DIP)
         v.setImageViewResource(R.id.face, if (shape == "circle") R.drawable.widget_pill else R.drawable.widget_square)
         v.paint(context, R.id.face, look.accent)
         if (shape == "block") v.paint(context, R.id.shadow, look.deep)
-        val plus = WidgetArt.plus(context, 20f)
-        val slide = PendingIntent.getBroadcast(
-            context, id,
-            Intent(context, WidgetActionReceiver::class.java).setAction(WidgetActionReceiver.SLIDE).setData(Uri.parse("doon-slide://$id"))
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        listOf(R.id.plus0 to R.id.slot0, R.id.plus1 to R.id.slot1, R.id.plus2 to R.id.slot2).forEach { (plusId, slotId) ->
-            v.art(context, plusId, plus, look.onAccent)
-            v.setOnClickPendingIntent(plusId, open(context, "add"))
-            v.setOnClickPendingIntent(slotId, if (wide) slide else open(context, "add"))
-        }
-        v.setDisplayedChild(R.id.flipper, if (wide) slotOf(context, id) else 1)
+        v.art(context, R.id.plus, WidgetArt.plus(context, 20f), look.onAccent)
+        v.setOnClickPendingIntent(R.id.root, quickAdd(context))
         return v
-    }
-
-    private fun store(context: Context) = context.getSharedPreferences("widgets", Context.MODE_PRIVATE)
-
-    fun slotOf(context: Context, id: Int) = store(context).getInt("slot$id", 0)
-
-    fun slide(context: Context, id: Int) {
-        val next = (slotOf(context, id) + 1) % 3
-        store(context).edit().putInt("slot$id", next).apply()
-        val v = RemoteViews(context.packageName, if (Prefs.plusShape == "block") R.layout.widget_add_block else R.layout.widget_add)
-        v.setDisplayedChild(R.id.flipper, next)
-        AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(id, v)
     }
 }
 
 class WidgetActionReceiver : BroadcastReceiver() {
     companion object {
         const val ACT = "com.madebykunal.doon.WIDGET_ACT"
-        const val SLIDE = "com.madebykunal.doon.WIDGET_SLIDE"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         if (!DoonApp.ready) return
         when (intent.action) {
-            SLIDE -> Widgets.slide(context, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0))
             ACT -> {
                 val id = intent.getStringExtra("id") ?: return
                 when (intent.getStringExtra("act")) {

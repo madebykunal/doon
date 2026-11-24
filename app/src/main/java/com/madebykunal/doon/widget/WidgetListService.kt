@@ -1,6 +1,9 @@
 package com.madebykunal.doon.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.os.Build
+import android.util.TypedValue
 import android.content.Intent
 import android.text.SpannableString
 import android.text.Spanned
@@ -25,7 +28,7 @@ import com.madebykunal.doon.state.Prefs
 
 class WidgetListService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = when (intent.getStringExtra("kind")) {
-        "soon" -> SoonFactory(applicationContext, card = true)
+        "soon" -> SoonFactory(applicationContext, card = true, widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0))
         "soonList" -> SoonFactory(applicationContext, card = false)
         "habits" -> HabitFactory(applicationContext)
         else -> TodoFactory(applicationContext)
@@ -51,10 +54,12 @@ private abstract class Factory(val context: Context) : RemoteViewsService.Remote
 
 private class SoonRow(val id: String, val title: String, val date: String, val value: String, val unit: String, val numeric: Boolean)
 
-private class SoonFactory(context: Context, private val card: Boolean) : Factory(context) {
+private class SoonFactory(context: Context, private val card: Boolean, private val widgetId: Int = 0) : Factory(context) {
     private var rows = emptyList<SoonRow>()
+    private var cardHeight = 0
 
     override fun load() {
+        if (card) cardHeight = Widgets.heightOf(context, AppWidgetManager.getInstance(context), widgetId)
         val today = Dates.today()
         val live = CountdownRepo.all().filter { it.showInWidget && it.archivedAt == null && !CountdownMath.isPast(it.dates, today) }
         rows = CountdownMath.sort(live, today) { it.dates }.take(MAX_COUNTDOWNS).map { item ->
@@ -74,9 +79,10 @@ private class SoonFactory(context: Context, private val card: Boolean) : Factory
         v.ink(context, R.id.title, look.ink)
         v.setTextViewText(R.id.date, row.date)
         v.ink(context, R.id.date, look.muted)
-        val size = if (card) (if (row.numeric) 64f else 30f) else (if (row.numeric) 30f else 16f)
+        val size = if (card) (if (row.numeric) 96f else 40f) else (if (row.numeric) 30f else 16f)
         v.art(context, R.id.value, WidgetArt.text(context, row.value, size), look.accent)
         if (card) {
+            if (cardHeight > 0 && Build.VERSION.SDK_INT >= 31) v.setViewLayoutHeight(R.id.card, cardHeight.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             v.paint(context, R.id.bg, look.card)
             v.setTextViewText(R.id.unit, row.unit)
             v.ink(context, R.id.unit, look.muted)
