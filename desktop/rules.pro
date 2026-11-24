@@ -1,0 +1,6 @@
+-keep class org.sqlite.** { *; }
+-keep class com.madebykunal.doon.desktop.MainKt { *; }
+-dontwarn org.sqlite.**
+-dontwarn org.slf4j.**
+-dontwarn org.json.**
+-dontwarn androidx.compose.material.**
