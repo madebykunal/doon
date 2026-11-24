@@ -2,7 +2,17 @@ package com.madebykunal.doon.desktop
 
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateDpAsState
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -180,9 +190,6 @@ fun main() {
     Db.open()
     runCatching { ListRepo.seedDefaults() }
     if (Prefs.rollover) TodoRepo.rollover(Dates.today())
-    eraseDeleted()
-    Reminders.reschedule()
-    Live.listen { tables -> if (T.TODOS in tables || T.COUNTDOWNS in tables) Reminders.reschedule() }
     application {
         val state = rememberWindowState(width = 1180.dp, height = 800.dp)
         Window(
@@ -204,12 +211,30 @@ fun main() {
                 }
             }
             LaunchedEffect(Unit) {
+                delay(400)
+                eraseDeleted()
+                Reminders.reschedule()
+                Live.listen { tables -> if (T.TODOS in tables || T.COUNTDOWNS in tables) Reminders.reschedule() }
+                if (System.getenv("DOON_TRAIN") != null) {
+                    Nav.open(1); delay(500); Nav.open(2); delay(500); Nav.open(3); delay(500); Nav.open(0)
+                    Nav.push(Route.Settings); delay(500); Nav.overlay.clear(); delay(800)
+                    exitApplication()
+                }
+            }
+            LaunchedEffect(Unit) {
                 while (true) {
                     delay(Dates.msUntilNextMidnight() + 50)
                     dayChanged()
                 }
             }
             DoonTheme {
+                val bg = colors.bg
+                SideEffect {
+                    val awt = java.awt.Color(bg.toArgb(), true)
+                    window.background = awt
+                    window.contentPane.background = awt
+                    window.rootPane.background = awt
+                }
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val config = Configuration(maxWidth.value.roundToInt(), maxHeight.value.roundToInt())
                     CompositionLocalProvider(LocalConfiguration provides config) { Root() }
@@ -222,20 +247,36 @@ fun main() {
 @Composable
 private fun Root() {
     val c = colors
-    Box(Modifier.fillMaxSize().background(c.bg)) {
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if (System.getenv("DOON_TIMING") != null) {
+            withFrameNanos { }
+            val start = ProcessHandle.current().info().startInstant().orElse(null)
+            if (start != null) println("first frame ms=" + java.time.Duration.between(start, java.time.Instant.now()).toMillis())
+        }
+    }
+    LaunchedEffect(Unit) { shown.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) }
+    Box(Modifier.fillMaxSize().background(c.bg).graphicsLayer { alpha = shown.value }) {
         Row(Modifier.fillMaxSize()) {
             Sidebar()
             Box(Modifier.weight(1f).fillMaxHeight()) {
-                if (Nav.overlay.isNotEmpty()) DesktopSettings() else Content()
+                AnimatedContent(
+                    targetState = Nav.overlay.isNotEmpty(),
+                    transitionSpec = {
+                        if (targetState) slideInVertically(tween(320, easing = FastOutSlowInEasing)) { -it / 6 } + fadeIn(tween(240)) togetherWith fadeOut(tween(160))
+                        else fadeIn(tween(220)) togetherWith slideOutVertically(tween(260, easing = FastOutSlowInEasing)) { -it / 6 } + fadeOut(tween(200))
+                    },
+                    label = "settings",
+                ) { settings -> if (settings) DesktopSettings() else Content() }
                 val lift = if (Nav.overlay.isEmpty() && Nav.tab == 0 && bottomStrip()) stripHeight else 0.dp
                 if (Nav.overlay.isEmpty() && Editor.composer == null) AddButton(Modifier.align(Alignment.BottomEnd).padding(bottom = lift))
                 SnackbarHost(32.dp + lift)
+                QuickAdd()
+                SheetHost { SheetContent(it) }
+                DialogHost()
             }
         }
         DragGhost()
-        QuickAdd()
-        SheetHost { SheetContent(it) }
-        DialogHost()
     }
 }
 
@@ -299,7 +340,11 @@ private fun Content() {
     val holder = rememberSaveableStateHolder()
     AnimatedContent(
         targetState = Nav.tab,
-        transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+        transitionSpec = {
+            val dir = if (targetState > initialState) 1 else -1
+            (slideInVertically(tween(260, easing = FastOutSlowInEasing)) { it * dir / 14 } + fadeIn(tween(220))) togetherWith
+                (slideOutVertically(tween(200)) { -it * dir / 14 } + fadeOut(tween(140)))
+        },
         label = "section",
     ) { tab ->
         holder.SaveableStateProvider("tab$tab") {
@@ -339,7 +384,13 @@ private fun TwoPane(tab: Int) {
         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
             AnimatedContent(
                 targetState = route,
-                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(100)) },
+                transitionSpec = {
+                    when {
+                        targetState != null && initialState == null -> (slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 6 } + fadeIn(tween(220))) togetherWith fadeOut(tween(120))
+                        targetState == null -> fadeIn(tween(180)) togetherWith (slideOutHorizontally(tween(220)) { it / 6 } + fadeOut(tween(160)))
+                        else -> (slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it / 20 } + fadeIn(tween(200))) togetherWith fadeOut(tween(120))
+                    }
+                },
                 label = "detail",
             ) { r ->
                 Box(Modifier.widthIn(max = 820.dp).fillMaxSize()) {
@@ -366,21 +417,34 @@ private fun TwoPane(tab: Int) {
 private fun AddButton(modifier: Modifier) {
     val c = colors
     val shape = Prefs.plusShape
-    val turn by animateFloatAsState(if (Editor.composer != null) 45f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "plus")
-    val lift by animateDpAsState(6.dp, label = "lift")
+    val scope = rememberCoroutineScope()
+    val spin = remember { Animatable(-90f) }
+    val scale = remember { Animatable(0.6f) }
+    LaunchedEffect(Nav.tab) {
+        launch { scale.snapTo(0.6f); scale.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 420f)) }
+        spin.snapTo(-90f)
+        spin.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 260f))
+    }
     Box(
         modifier.padding(28.dp).size(60.dp)
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
             .then(
                 when (shape) {
-                    "square" -> Modifier.shadow(lift, RectangleShape).background(c.accent)
+                    "square" -> Modifier.shadow(6.dp, RectangleShape).background(c.accent)
                     "block" -> Modifier.drawBehind { drawRect(c.accentDeep, Offset(6.dp.toPx(), 6.dp.toPx()), size) }.background(c.accent)
-                    else -> Modifier.shadow(lift, CircleShape).background(c.accent, CircleShape)
+                    else -> Modifier.shadow(6.dp, CircleShape).background(c.accent, CircleShape)
                 },
             )
-            .tap(pressedScale = 0.88f, label = "Add", onClick = ::pressPlus),
+            .tap(pressedScale = 0.88f, label = "Add") {
+                scope.launch {
+                    launch { scale.animateTo(0.82f, tween(70)); scale.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 500f)) }
+                    spin.animateTo(Math.round(spin.targetValue / 90f) * 90f + 90f, spring(dampingRatio = 0.45f, stiffness = 320f))
+                }
+                pressPlus()
+            },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(22.dp).graphicsLayer { rotationZ = turn }) {
+        Canvas(Modifier.size(22.dp).graphicsLayer { rotationZ = spin.value }) {
             val w = 2.75.dp.toPx()
             val mid = size.width / 2
             drawLine(c.onAccent, Offset(0f, mid), Offset(size.width, mid), w)

@@ -1,5 +1,6 @@
 package com.madebykunal.doon.ui.todos
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -75,7 +76,7 @@ fun QuickAdd() {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).tap(role = null, label = "Close") { Editor.closeComposer(true) })
     }
     Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.BottomCenter) {
-        AnimatedVisibility(open != null, enter = slideInVertically(tween(200)) { it }, exit = slideOutVertically(tween(160)) { it }) {
+        AnimatedVisibility(open != null, Modifier.widthIn(max = 640.dp), enter = slideInVertically(tween(200)) { it }, exit = slideOutVertically(tween(160)) { it }) {
             val state = last ?: return@AnimatedVisibility
             Panel(state)
         }

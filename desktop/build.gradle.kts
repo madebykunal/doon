@@ -1,5 +1,6 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 plugins {
@@ -136,3 +137,42 @@ tasks.register<Copy>("macRelease") {
     }
     into(layout.buildDirectory.dir("release"))
 }
+
+tasks.register("trainMacApp") {
+    dependsOn("createReleaseDistributable")
+    val contents = layout.buildDirectory.dir("compose/binaries/main-release/app/Doon.app/Contents")
+    doLast {
+        val dir = contents.get().asFile
+        val cfg = File(dir, "app/Doon.cfg")
+        val launcher = File(dir, "MacOS/Doon")
+        val base = cfg.readLines().filterNot { line -> listOf("Xshare", "SharedArchiveFile", "DumpLoadedClassList", "SharedClassListFile").any { line.contains(it) } }
+        fun options(vararg extra: String) {
+            val out = ArrayList<String>()
+            base.forEach { line ->
+                out.add(line)
+                if (line == "[JavaOptions]") extra.forEach { out.add("java-options=$it") }
+            }
+            cfg.writeText(out.joinToString("\n") + "\n")
+        }
+        fun launch(train: Boolean) {
+            val pb = ProcessBuilder(launcher.absolutePath).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            if (train) pb.environment()["DOON_TRAIN"] = "1"
+            val p = pb.start()
+            if (!p.waitFor(90, TimeUnit.SECONDS)) p.destroyForcibly()
+        }
+        val list = File(dir, "app/doon.classlist")
+        val archive = File(dir, "app/doon.jsa")
+        list.delete()
+        archive.delete()
+        options("-XX:DumpLoadedClassList=\$APPDIR/doon.classlist")
+        launch(train = true)
+        if (list.exists()) {
+            options("-Xshare:dump", "-XX:SharedClassListFile=\$APPDIR/doon.classlist", "-XX:SharedArchiveFile=\$APPDIR/doon.jsa")
+            launch(train = false)
+            list.delete()
+        }
+        if (archive.exists()) options("-XX:SharedArchiveFile=\$APPDIR/doon.jsa", "-Xshare:auto") else options()
+    }
+}
+
+tasks.matching { it.name == "packageReleaseDmg" }.configureEach { dependsOn("trainMacApp") }

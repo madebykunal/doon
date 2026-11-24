@@ -1,5 +1,6 @@
 package com.madebykunal.doon.ui.components
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -66,6 +67,7 @@ val LocalSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
 val LocalSheetTall = staticCompositionLocalOf { false }
 
 private const val HALF = 0.55f
+private const val WIDE_SCREEN_DP = 840
 
 @Composable
 fun SheetHost(content: @Composable (SheetEntry) -> Unit) {
@@ -126,7 +128,7 @@ fun SheetFrame(
     var m = Modifier.widthIn(max = 640.dp).fillMaxWidth()
     m = when {
         expandable -> m.fillMaxHeight(fraction.value)
-        tall -> m.fillMaxHeight(0.95f)
+        tall -> m.fillMaxHeight(0.95f).heightIn(max = if (LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP) 760.dp else Dp.Infinity)
         else -> m.heightIn(max = 720.dp)
     }
     Column(
