@@ -93,6 +93,7 @@ import com.madebykunal.doon.state.DialogAction
 import com.madebykunal.doon.state.Dialogs
 import com.madebykunal.doon.state.Nav
 import com.madebykunal.doon.state.Route
+import com.madebykunal.doon.state.Ui
 import com.madebykunal.doon.state.Snack
 import com.madebykunal.doon.ui.theme.CHECKBOX_SIZE
 import com.madebykunal.doon.ui.theme.DOCK_HEIGHT
@@ -180,7 +181,9 @@ fun HeaderButton(ic: Ic, label: String, size: Dp = 20.dp, onClick: () -> Unit) {
 }
 
 @Composable
-fun SettingsButton() = HeaderButton(Ic.ChevronDown, "Settings", 26.dp) { Nav.push(Route.Settings) }
+fun SettingsButton() {
+    if (Ui.settingsInHeader) HeaderButton(Ic.ChevronDown, "Settings", 26.dp) { Nav.push(Route.Settings) }
+}
 
 @Composable
 fun ScreenHeader(

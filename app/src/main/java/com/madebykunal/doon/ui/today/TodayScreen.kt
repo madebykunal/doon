@@ -336,11 +336,11 @@ private fun TodayPill() {
     Box(Modifier.fillMaxSize().padding(bottom = Space.xl + 10.dp), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(away, enter = fadeIn(tween(110)), exit = fadeOut(tween(110))) {
             Box(
-                Modifier.shadow(3.dp, CircleShape).background(c.surface, CircleShape).border(1.dp, c.hairline, CircleShape)
+                Modifier.shadow(3.dp, RectangleShape).background(c.surface).border(1.dp, c.hairline)
                     .tap(pressedAlpha = 0.7f, label = "Jump to today") { Ui.selectedDate = Ui.today }
                     .padding(horizontal = Space.l, vertical = Space.s),
             ) {
-                Txt("TODAY", Type.label, c.accentText)
+                Txt("TODAY", Type.nav.copy(fontSize = 17.sp, lineHeight = 20.sp), c.accentText)
             }
         }
     }

@@ -30,6 +30,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,8 +102,11 @@ import java.awt.Dimension
 import kotlin.math.roundToInt
 
 val isMac = System.getProperty("os.name").lowercase().contains("mac")
-const val DESKTOP_VERSION = "1.0.0"
+val DESKTOP_VERSION: String = System.getProperty("doon.version") ?: "dev"
 private val TABS = listOf("Today", "Lists", "Soon", "Habits")
+private var stripHeight by mutableStateOf(0.dp)
+
+private fun bottomStrip() = !Prefs.weekStripTop && !Prefs.weekStripHidden
 
 fun pressPlus() {
     when (val route = Nav.stacks[Nav.tab].lastOrNull()) {
@@ -169,6 +176,7 @@ private fun dayChanged() {
 fun main() {
     if (isMac) System.setProperty("apple.awt.application.appearance", "system")
     Prefs.load(Context())
+    Ui.settingsInHeader = false
     Db.open()
     runCatching { ListRepo.seedDefaults() }
     if (Prefs.rollover) TodoRepo.rollover(Dates.today())
@@ -219,8 +227,9 @@ private fun Root() {
             Sidebar()
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 if (Nav.overlay.isNotEmpty()) DesktopSettings() else Content()
-                if (Nav.overlay.isEmpty() && Editor.composer == null) AddButton(Modifier.align(Alignment.BottomEnd))
-                SnackbarHost(32.dp)
+                val lift = if (Nav.overlay.isEmpty() && Nav.tab == 0 && bottomStrip()) stripHeight else 0.dp
+                if (Nav.overlay.isEmpty() && Editor.composer == null) AddButton(Modifier.align(Alignment.BottomEnd).padding(bottom = lift))
+                SnackbarHost(32.dp + lift)
             }
         }
         DragGhost()
@@ -265,8 +274,6 @@ private fun Sidebar() {
         }
         Box(Modifier.weight(1f))
         NavItem("Settings", settings, 0) { if (settings) Nav.overlay.clear() else openSettings() }
-        Box(Modifier.height(Space.s))
-        Txt(Dates.format(Ui.today, "EEE d MMM").uppercase(), Type.label, c.onAccentDeep.copy(alpha = 0.55f))
     }
 }
 
@@ -310,7 +317,8 @@ private fun TodayPane() {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.widthIn(max = 860.dp).fillMaxHeight()) { TodayScreen() }
         }
-        if (!Prefs.weekStripTop && !Prefs.weekStripHidden) WeekStripBar()
+        val density = LocalDensity.current
+        if (bottomStrip()) Box(Modifier.onSizeChanged { stripHeight = with(density) { it.height.toDp() } }) { WeekStripBar() }
     }
 }
 

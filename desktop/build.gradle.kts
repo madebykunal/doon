@@ -91,9 +91,12 @@ sourceSets {
     }
 }
 
+val doonVersion = providers.gradleProperty("doon.version").get()
+
 compose.desktop {
     application {
         mainClass = "com.madebykunal.doon.desktop.MainKt"
+        jvmArgs += "-Ddoon.version=$doonVersion"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Exe)
             packageName = "Doon"
@@ -122,4 +125,14 @@ compose.desktop {
             configurationFiles.from(project.file("rules.pro"))
         }
     }
+}
+
+tasks.register<Copy>("macRelease") {
+    val name = "Doon-${providers.gradleProperty("doon.version").get()}.dmg"
+    dependsOn("packageReleaseDmg")
+    from(layout.buildDirectory.dir("compose/binaries/main-release/dmg")) {
+        include("*.dmg")
+        rename { name }
+    }
+    into(layout.buildDirectory.dir("release"))
 }

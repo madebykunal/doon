@@ -1,9 +1,6 @@
 package com.madebykunal.doon.widget
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.os.Build
-import android.util.TypedValue
 import android.content.Intent
 import android.text.SpannableString
 import android.text.Spanned
@@ -28,8 +25,7 @@ import com.madebykunal.doon.state.Prefs
 
 class WidgetListService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = when (intent.getStringExtra("kind")) {
-        "soon" -> SoonFactory(applicationContext, card = true, widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0))
-        "soonList" -> SoonFactory(applicationContext, card = false)
+        "soonList" -> SoonFactory(applicationContext)
         "habits" -> HabitFactory(applicationContext)
         else -> TodoFactory(applicationContext)
     }
@@ -52,45 +48,37 @@ private abstract class Factory(val context: Context) : RemoteViewsService.Remote
     }
 }
 
-private class SoonRow(val id: String, val title: String, val date: String, val value: String, val unit: String, val numeric: Boolean)
+internal class SoonRow(val id: String, val title: String, val date: String, val value: String, val unit: String, val numeric: Boolean)
 
-private class SoonFactory(context: Context, private val card: Boolean, private val widgetId: Int = 0) : Factory(context) {
+internal fun soonRows(limit: Int): List<SoonRow> {
+    val today = Dates.today()
+    val live = CountdownRepo.all().filter { it.showInWidget && it.archivedAt == null && !CountdownMath.isPast(it.dates, today) }
+    return CountdownMath.sort(live, today) { it.dates }.take(limit).map { item ->
+        val display = CountdownMath.display(item.dates, today)
+        val value = if (display.numeric) display.value.padStart(2, '0') else display.value.removeSuffix(" 🎉").uppercase()
+        SoonRow(item.id, item.title, CountdownMath.dateLine(item.dates, today), value, display.unit, display.numeric)
+    }
+}
+
+private class SoonFactory(context: Context) : Factory(context) {
     private var rows = emptyList<SoonRow>()
-    private var cardHeight = 0
 
     override fun load() {
-        if (card) cardHeight = Widgets.heightOf(context, AppWidgetManager.getInstance(context), widgetId)
-        val today = Dates.today()
-        val live = CountdownRepo.all().filter { it.showInWidget && it.archivedAt == null && !CountdownMath.isPast(it.dates, today) }
-        rows = CountdownMath.sort(live, today) { it.dates }.take(MAX_COUNTDOWNS).map { item ->
-            val display = CountdownMath.display(item.dates, today)
-            val value = if (display.numeric) display.value.padStart(2, '0') else display.value.removeSuffix(" 🎉").uppercase()
-            SoonRow(item.id, item.title, CountdownMath.dateLine(item.dates, today), value, display.unit, display.numeric)
-        }
+        rows = soonRows(MAX_COUNTDOWNS)
     }
 
     override fun getCount() = rows.size
     override fun getItemId(position: Int) = rows.getOrNull(position)?.id?.hashCode()?.toLong() ?: position.toLong()
 
     override fun getViewAt(position: Int): RemoteViews {
-        val row = rows.getOrNull(position) ?: return RemoteViews(context.packageName, if (card) R.layout.widget_soon_card else R.layout.widget_soon_row)
-        val v = RemoteViews(context.packageName, if (card) R.layout.widget_soon_card else R.layout.widget_soon_row)
+        val v = RemoteViews(context.packageName, R.layout.widget_soon_row)
+        val row = rows.getOrNull(position) ?: return v
         v.setTextViewText(R.id.title, row.title)
         v.ink(context, R.id.title, look.ink)
         v.setTextViewText(R.id.date, row.date)
         v.ink(context, R.id.date, look.muted)
-        val size = if (card) (if (row.numeric) 96f else 40f) else (if (row.numeric) 30f else 16f)
-        v.art(context, R.id.value, WidgetArt.text(context, row.value, size), look.accent)
-        if (card) {
-            if (cardHeight > 0 && Build.VERSION.SDK_INT >= 31) v.setViewLayoutHeight(R.id.card, cardHeight.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
-            v.paint(context, R.id.bg, look.card)
-            v.setTextViewText(R.id.unit, row.unit)
-            v.ink(context, R.id.unit, look.muted)
-            v.setViewVisibility(R.id.unit, if (row.unit.isEmpty()) View.GONE else View.VISIBLE)
-            v.setOnClickFillInIntent(R.id.card, Intent().putExtra("open", "countdown:${row.id}"))
-        } else {
-            v.setOnClickFillInIntent(R.id.row, Intent().putExtra("open", "countdown:${row.id}"))
-        }
+        v.art(context, R.id.value, WidgetArt.text(context, row.value, if (row.numeric) 30f else 16f), look.accent)
+        v.setOnClickFillInIntent(R.id.row, Intent().putExtra("open", "countdown:${row.id}"))
         return v
     }
 }

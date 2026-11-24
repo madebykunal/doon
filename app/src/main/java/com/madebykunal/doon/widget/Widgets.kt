@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import com.madebykunal.doon.DoonApp
 import com.madebykunal.doon.MainActivity
@@ -113,7 +114,7 @@ object Widgets {
         if (soon.isEmpty() && soonList.isEmpty() && todos.isEmpty() && habits.isEmpty() && add.isEmpty()) return
         val look = Look.current()
         val today = Dates.today()
-        soon.forEach { manager.updateAppWidget(it, soonViews(context, it, look)) }
+        soon.forEach { manager.updateAppWidget(it, soonViews(context, manager, it, look)) }
         soonList.forEach { manager.updateAppWidget(it, soonListViews(context, it, look)) }
         if (todos.isNotEmpty()) {
             SeriesRepo.materialize(today, today)
@@ -133,7 +134,6 @@ object Widgets {
         val manager = AppWidgetManager.getInstance(context)
         @Suppress("DEPRECATION")
         run {
-            manager.notifyAppWidgetViewDataChanged(ids(context, manager, CountdownSingleWidget::class.java), R.id.stack)
             manager.notifyAppWidgetViewDataChanged(ids(context, manager, CountdownListWidget::class.java), R.id.list)
             manager.notifyAppWidgetViewDataChanged(ids(context, manager, TodayTodosWidget::class.java), R.id.list)
             manager.notifyAppWidgetViewDataChanged(ids(context, manager, HabitsWidget::class.java), R.id.list)
@@ -177,13 +177,30 @@ object Widgets {
         )
     }
 
-    private fun soonViews(context: Context, id: Int, look: Look): RemoteViews {
+    private fun soonViews(context: Context, manager: AppWidgetManager, id: Int, look: Look): RemoteViews {
         val v = RemoteViews(context.packageName, R.layout.widget_soon)
-        v.adapter(context, R.id.stack, "soon", id)
-        v.setEmptyView(R.id.stack, R.id.empty)
-        v.paint(context, R.id.empty_bg, look.card)
-        v.setPendingIntentTemplate(R.id.stack, openTemplate(context, id))
-        v.setOnClickPendingIntent(R.id.empty, open(context, "countdowns"))
+        v.paint(context, R.id.bg, look.card)
+        val width = widthOf(context, manager, id)
+        val height = heightOf(context, manager, id)
+        val side = if (width > 0 && height > 0) minOf(width, height) - 12 else 0
+        if (side > 0 && Build.VERSION.SDK_INT >= 31) {
+            v.setViewLayoutWidth(R.id.card, side.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+            v.setViewLayoutHeight(R.id.card, side.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+            v.setViewLayoutHeight(R.id.value, maxOf(36f, side * 0.34f), TypedValue.COMPLEX_UNIT_DIP)
+        }
+        val row = soonRows(1).firstOrNull()
+        v.setViewVisibility(R.id.content, if (row != null) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.empty, if (row == null) View.VISIBLE else View.GONE)
+        v.setOnClickPendingIntent(R.id.root, open(context, if (row != null) "countdown:${row.id}" else "countdowns"))
+        if (row == null) return v
+        v.setTextViewText(R.id.title, row.title)
+        v.ink(context, R.id.title, look.ink)
+        v.setTextViewText(R.id.date, row.date)
+        v.ink(context, R.id.date, look.muted)
+        v.art(context, R.id.value, WidgetArt.text(context, row.value, if (row.numeric) 96f else 40f), look.accent)
+        v.setTextViewText(R.id.unit, row.unit)
+        v.ink(context, R.id.unit, look.muted)
+        v.setViewVisibility(R.id.unit, if (row.unit.isEmpty()) View.GONE else View.VISIBLE)
         return v
     }
 

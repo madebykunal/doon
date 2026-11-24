@@ -26,8 +26,8 @@ android {
         applicationId = "com.madebykunal.doon"
         minSdk = 26
         targetSdk = 37
-        versionCode = 18
-        versionName = "0.8.2"
+        versionCode = providers.gradleProperty("doon.versionCode").get().toInt()
+        versionName = providers.gradleProperty("doon.version").get()
     }
 
     signingConfigs {

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Doon</string>
-    <string name="widget_countdown_description">Your countdowns. Swipe up for the next one.</string>
+    <string name="widget_countdown_description">Your next countdown.</string>
     <string name="widget_countdowns_description">Your next countdowns, soonest first.</string>
     <string name="widget_todos_description">Today’s to-dos. Tap one to tick it.</string>
     <string name="widget_habits_description">Today’s habits. Tap one to log it.</string>
