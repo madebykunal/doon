@@ -54,6 +54,7 @@ import com.madebykunal.doon.ui.theme.colors
 import com.madebykunal.doon.ui.theme.headingSample
 
 private val PAGES = listOf(
+    "account" to "Account",
     "general" to "General",
     "appearance" to "Appearance",
     "todos" to "To-dos",
@@ -93,6 +94,7 @@ fun DesktopSettings() {
                 Column(Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 44.dp, bottom = 120.dp)) {
                     Txt(PAGES.first { it.first == id }.second.uppercase(), Type.display, modifier = Modifier.padding(horizontal = GUTTER).padding(bottom = Space.s))
                     when (id) {
+                        "account" -> com.madebykunal.doon.ui.account.AccountRows()
                         "general" -> General()
                         "appearance" -> Appearance()
                         "todos" -> Todos()
@@ -209,7 +211,7 @@ private fun About() {
     val c = colors
     Label("Doon")
     OptionRow("Version", right = { Txt(DESKTOP_VERSION, Type.secondary, c.inkMuted) })
-    OptionRow("Your data", "Everything stays on this Mac. Doon has no account, no tracking and never goes online.")
+    OptionRow("Your data", "Everything stays on this Mac unless you log in. Synced data is encrypted with your password first, so only your devices can read it. No tracking, no ads.")
     OptionRow("Show data folder", right = { Icon(Ic.ChevronRight, c.inkMuted, 20.dp) }) {
         runCatching { java.awt.Desktop.getDesktop().open(Db.dataDir()) }
     }

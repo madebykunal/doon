@@ -10,7 +10,9 @@ import com.madebykunal.doon.data.T
 import com.madebykunal.doon.data.TodoRepo
 import com.madebykunal.doon.lib.Dates
 import com.madebykunal.doon.notify.Reminders
+import com.madebykunal.doon.state.Account
 import com.madebykunal.doon.state.Prefs
+import io.ktor.client.engine.android.Android
 import com.madebykunal.doon.state.Snack
 import com.madebykunal.doon.state.Ui
 import com.madebykunal.doon.widget.Widgets
@@ -29,6 +31,8 @@ class DoonApp : Application() {
         Prefs.listen { key -> if (key in WIDGET_KEYS) Widgets.requestSync() }
         if (Prefs.rollover) TodoRepo.rollover(Dates.today())
         Reminders.resyncAll()
+        Account.onRemoteChange = { Reminders.resyncAll() }
+        Account.init(this) { Android.create() }
     }
 
     companion object {

@@ -189,9 +189,9 @@ fun App() {
         }
         DragGhost()
         QuickAdd()
+        if (!Prefs.onboarded) Onboarding()
         SheetHost { SheetContent(it) }
         DialogHost()
-        if (!Prefs.onboarded) Onboarding()
         Intro()
     }
 }

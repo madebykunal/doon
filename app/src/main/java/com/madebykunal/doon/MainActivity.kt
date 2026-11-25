@@ -25,6 +25,7 @@ import com.madebykunal.doon.lib.Dates
 import com.madebykunal.doon.notify.Reminders
 import com.madebykunal.doon.state.Editor
 import com.madebykunal.doon.state.Nav
+import com.madebykunal.doon.state.Account
 import com.madebykunal.doon.state.Prefs
 import com.madebykunal.doon.state.Route
 import com.madebykunal.doon.state.Ui
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
         if (Prefs.rollover) TodoRepo.rollover(Ui.today)
         Widgets.requestSync()
         DoonApp.eraseDeleted()
+        Account.requestSync()
     }
 
     override fun onStop() {
@@ -88,6 +90,7 @@ class MainActivity : ComponentActivity() {
         if (DoonApp.ready) {
             Editor.commitAll()
             DoonApp.eraseDeleted()
+            Account.requestSync()
         }
     }
 

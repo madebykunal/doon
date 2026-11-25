@@ -27,6 +27,10 @@ dependencies {
         exclude(group = "org.jetbrains.compose.material3")
     }
     implementation("org.json:json:20250517")
+    implementation(platform("io.github.jan-tennert.supabase:bom:3.9.0"))
+    implementation("io.github.jan-tennert.supabase:auth-kt")
+    implementation("io.github.jan-tennert.supabase:postgrest-kt")
+    implementation("io.ktor:ktor-client-cio:3.6.0")
     sqlite("org.xerial:sqlite-jdbc:3.54.1.0") { isTransitive = false }
     implementation(files(layout.buildDirectory.file("slim/sqlite-jdbc.jar")).builtBy("slimSqlite"))
 }
@@ -72,10 +76,13 @@ sourceSets {
             "com/madebykunal/doon/data/TodoRepo.kt",
             "com/madebykunal/doon/data/SeriesRepo.kt",
             "com/madebykunal/doon/data/OtherRepos.kt",
+            "com/madebykunal/doon/data/SyncRepo.kt",
             "com/madebykunal/doon/notify/DesktopReminders.kt",
+            "com/madebykunal/doon/state/Account.kt",
             "com/madebykunal/doon/state/AppState.kt",
             "com/madebykunal/doon/state/Prefs.kt",
             "com/madebykunal/doon/state/TodoActions.kt",
+            "com/madebykunal/doon/ui/account/**",
             "com/madebykunal/doon/ui/theme/**",
             "com/madebykunal/doon/ui/components/**",
             "com/madebykunal/doon/ui/countdowns/**",
@@ -104,7 +111,7 @@ compose.desktop {
             packageVersion = "1.0.0"
             description = "Day-based to-dos, countdowns and habits"
             vendor = "Kunal Singh"
-            modules("java.instrument", "java.prefs", "java.sql", "jdk.unsupported")
+            modules("java.instrument", "java.prefs", "java.sql", "jdk.unsupported", "jdk.crypto.ec")
             includeAllModules = false
             macOS {
                 bundleID = "com.madebykunal.doon"

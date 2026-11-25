@@ -70,8 +70,8 @@ private val SCHEMA_V5 = listOf(
     "ALTER TABLE `habits` ADD `cue` text",
 )
 
-private val MIGRATIONS = listOf(SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5)
-private const val VERSION = 5
+private val MIGRATIONS = listOf(SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SyncRepo.SCHEMA)
+private const val VERSION = 6
 
 object Db {
     private lateinit var conn: Connection

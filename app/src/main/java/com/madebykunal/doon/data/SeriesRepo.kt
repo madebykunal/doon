@@ -46,7 +46,7 @@ object SeriesRepo {
                 Db.insert(
                     "todos",
                     values(
-                        "id" to Db.uuid(), "text" to item.text, "description" to item.description, "date" to date,
+                        "id" to java.util.UUID.nameUUIDFromBytes("${item.id}|$date".toByteArray()).toString(), "text" to item.text, "description" to item.description, "date" to date,
                         "position" to FractionalIndex.between(TodoRepo.lastPosition(Home.Day(date)), null),
                         "highlight" to item.highlight, "series_id" to item.id, "series_date" to date,
                         "created_at" to now, "updated_at" to now,

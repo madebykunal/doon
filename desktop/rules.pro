@@ -4,3 +4,10 @@
 -dontwarn org.slf4j.**
 -dontwarn org.json.**
 -dontwarn androidx.compose.material.**
+-dontwarn org.bouncycastle.**
+-dontwarn io.ktor.**
+-dontwarn kotlinx.serialization.**
+-dontwarn org.slf4j.**
+-keep class kotlinx.coroutines.swing.** { *; }
+-keep class * implements io.ktor.serialization.kotlinx.KotlinxSerializationExtensionProvider { *; }
+-keep class * implements io.ktor.client.HttpClientEngineContainer { *; }

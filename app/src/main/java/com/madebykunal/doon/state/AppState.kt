@@ -48,6 +48,7 @@ sealed interface SheetRoute {
     data class HabitEditor(val id: String? = null) : SheetRoute
     class Emoji(val onPick: (String) -> Unit) : SheetRoute
     data object ReorderFolders : SheetRoute
+    data class Account(val create: Boolean = false, val fromOnboarding: Boolean = false) : SheetRoute
 }
 
 class SheetEntry(val route: SheetRoute, val key: Int) {

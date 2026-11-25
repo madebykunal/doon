@@ -77,7 +77,9 @@ import com.madebykunal.doon.data.TodoRepo
 import com.madebykunal.doon.data.Where
 import com.madebykunal.doon.lib.Dates
 import com.madebykunal.doon.notify.Reminders
+import com.madebykunal.doon.state.Account
 import com.madebykunal.doon.state.DialogAction
+import io.ktor.client.engine.cio.CIO
 import com.madebykunal.doon.state.Dialogs
 import com.madebykunal.doon.state.Editor
 import com.madebykunal.doon.state.Nav
@@ -190,13 +192,14 @@ fun main() {
     Db.open()
     runCatching { ListRepo.seedDefaults() }
     if (Prefs.rollover) TodoRepo.rollover(Dates.today())
+    Account.init(Context()) { CIO.create() }
     application {
         val state = rememberWindowState(width = 1180.dp, height = 800.dp)
         Window(
             onCloseRequest = {
                 Editor.commitAll()
                 eraseDeleted()
-                exitApplication()
+                Account.flushThen(::exitApplication)
             },
             state = state,
             title = "Doon",
@@ -204,6 +207,9 @@ fun main() {
         ) {
             LaunchedEffect(Unit) {
                 window.minimumSize = Dimension(940, 620)
+                window.addWindowFocusListener(object : java.awt.event.WindowAdapter() {
+                    override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = Account.requestSync()
+                })
                 if (isMac) {
                     window.rootPane.putClientProperty("apple.awt.fullWindowContent", true)
                     window.rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
@@ -272,11 +278,14 @@ private fun Root() {
                 if (Nav.overlay.isEmpty() && Editor.composer == null) AddButton(Modifier.align(Alignment.BottomEnd).padding(bottom = lift))
                 SnackbarHost(32.dp + lift)
                 QuickAdd()
-                SheetHost { SheetContent(it) }
-                DialogHost()
             }
         }
         DragGhost()
+        if (!Prefs.onboarded) Welcome()
+        Box(Modifier.fillMaxSize().padding(start = if (Prefs.onboarded) 232.dp else 0.dp)) {
+            SheetHost { SheetContent(it) }
+            DialogHost()
+        }
     }
 }
 

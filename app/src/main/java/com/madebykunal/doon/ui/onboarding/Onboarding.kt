@@ -37,7 +37,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.madebykunal.doon.R
+import com.madebykunal.doon.state.Nav
 import com.madebykunal.doon.state.Prefs
+import com.madebykunal.doon.state.SheetRoute
+import androidx.compose.foundation.border
 import com.madebykunal.doon.ui.components.Txt
 import com.madebykunal.doon.ui.components.blockTaps
 import com.madebykunal.doon.ui.components.tap
@@ -114,6 +117,16 @@ fun Onboarding() {
                 contentAlignment = Alignment.Center,
             ) {
                 Txt("BEGIN", Type.nav.copy(fontSize = 22.sp, lineHeight = 26.sp), brand, unscaled = true)
+            }
+            Box(
+                Modifier.fillMaxWidth().padding(top = Space.s).heightIn(min = 56.dp)
+                    .border(1.5.dp, Color.White.copy(alpha = 0.7f))
+                    .tap(pressedScale = 0.96f, haptic = true, label = "Log in") {
+                        Nav.openSheet(SheetRoute.Account(fromOnboarding = true))
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Txt("LOG IN", Type.nav.copy(fontSize = 20.sp, lineHeight = 24.sp), Color.White, unscaled = true)
             }
             Spacer(Modifier.padding(bottom = Space.s))
         }

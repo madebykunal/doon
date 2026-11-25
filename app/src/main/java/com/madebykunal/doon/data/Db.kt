@@ -38,7 +38,7 @@ object Live {
     }
 }
 
-private const val VERSION = 5
+private const val VERSION = 6
 
 private val SCHEMA_V1 = listOf(
     """CREATE TABLE `countdowns` (`id` text PRIMARY KEY NOT NULL, `title` text NOT NULL, `emoji` text NOT NULL, `color` text NOT NULL, `kind` text NOT NULL, `target_date` text NOT NULL, `target_time` text, `birth_year` integer, `show_in_widget` integer DEFAULT 1 NOT NULL, `widget_position` text NOT NULL, `show_on_calendar` integer DEFAULT 0 NOT NULL, `notify` text NOT NULL, `notification_ids` text NOT NULL, `archived_at` integer, `created_at` integer NOT NULL, `updated_at` integer NOT NULL, `deleted_at` integer)""",
@@ -71,7 +71,7 @@ private val SCHEMA_V5 = listOf(
     "ALTER TABLE `habits` ADD `cue` text",
 )
 
-private val MIGRATIONS = listOf(SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5)
+private val MIGRATIONS = listOf(SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SyncRepo.SCHEMA)
 
 private class Helper(context: Context) :
     SQLiteOpenHelper(context, Db.NAME, null, VERSION, { }) {

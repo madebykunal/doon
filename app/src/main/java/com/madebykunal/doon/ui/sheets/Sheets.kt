@@ -123,6 +123,7 @@ fun SheetContent(entry: SheetEntry) {
         is SheetRoute.HabitEditor -> HabitEditorSheet(r.id)
         is SheetRoute.Emoji -> EmojiSheet(r.onPick)
         SheetRoute.ReorderFolders -> ReorderFoldersSheet()
+        is SheetRoute.Account -> com.madebykunal.doon.ui.account.AccountSheet(r.create, r.fromOnboarding)
     }
 }
 

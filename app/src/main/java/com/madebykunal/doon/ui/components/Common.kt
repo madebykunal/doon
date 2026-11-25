@@ -84,6 +84,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -292,6 +295,8 @@ fun Field(
     imeAction: ImeAction = ImeAction.Done,
     onSubmit: (() -> Unit)? = null,
     maxLength: Int = Int.MAX_VALUE,
+    keyboard: KeyboardType = KeyboardType.Text,
+    secret: Boolean = false,
 ) {
     val c = colors
     val focus = remember { FocusRequester() }
@@ -303,11 +308,14 @@ fun Field(
         textStyle = fitHeading(style).copy(color = c.ink),
         singleLine = singleLine,
         cursorBrush = SolidColor(c.accent),
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(
             capitalization = if (capitalize) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+            keyboardType = keyboard,
+            autoCorrectEnabled = !secret && keyboard == KeyboardType.Text,
             imeAction = if (singleLine) imeAction else ImeAction.Default,
         ),
-        keyboardActions = KeyboardActions(onDone = { onSubmit?.invoke() }, onSearch = { onSubmit?.invoke() }),
+        keyboardActions = KeyboardActions(onDone = { onSubmit?.invoke() }, onSearch = { onSubmit?.invoke() }, onNext = { onSubmit?.invoke() }),
         decorationBox = { inner ->
             Box {
                 if (value.isEmpty()) Txt(placeholder, style, c.inkMuted)

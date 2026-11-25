@@ -92,6 +92,7 @@ import kotlin.math.sqrt
 private val THEMES = listOf("system" to "System", "light" to "Light", "dark" to "Dark", "black" to "Pure black")
 
 private val CATEGORIES = listOf(
+    "account" to "Account",
     "general" to "General",
     "appearance" to "Appearance",
     "todos" to "To-dos",
@@ -154,6 +155,7 @@ fun SettingsPage(id: String) {
             ScreenHeader(title, back = true)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 when (id) {
+                    "account" -> com.madebykunal.doon.ui.account.AccountRows()
                     "general" -> GeneralPage()
                     "appearance" -> AppearancePage { colorPicker = true }
                     "todos" -> TodosPage()
@@ -169,7 +171,7 @@ fun SettingsPage(id: String) {
                     "about" -> {
                         SettingRow("Version", right = { Txt(BuildConfig.VERSION_NAME, Type.secondary, colors.inkMuted) })
                         SubLabel("Doon")
-                        SettingRow("Your data", "Everything stays on this phone. Doon has no account, no tracking and no internet access.")
+                        SettingRow("Your data", "Everything stays on this phone unless you log in. Synced data is encrypted with your password first, so only your devices can read it. No tracking, no ads.")
                         SettingRow("Onboarding", right = { Icon(Ic.ChevronRight, colors.inkMuted, 20.dp) }) { Prefs.setOnboarded(false) }
                     }
                     "developer" -> SettingRow("Seed performance data", "2 000 to-dos, 30 lists, 50 countdowns") {
