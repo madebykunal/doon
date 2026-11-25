@@ -106,8 +106,6 @@ object Nav {
         sheets.remove(entry)
     }
 
-    val currentRoute: Route? get() = overlay.lastOrNull() ?: stacks[tab].lastOrNull()
-
     fun canGoBack(): Boolean =
         Dialogs.current != null || sheets.any { it.visible.targetState } || Ui.calendarOpen ||
             Editor.composer != null || overlay.isNotEmpty() || stacks[tab].isNotEmpty()

@@ -12,7 +12,7 @@ import com.madebykunal.doon.lib.Dates
 import com.madebykunal.doon.notify.Reminders
 import com.madebykunal.doon.state.Account
 import com.madebykunal.doon.state.Prefs
-import io.ktor.client.engine.android.Android
+import kotlinx.coroutines.Dispatchers
 import com.madebykunal.doon.state.Snack
 import com.madebykunal.doon.state.Ui
 import com.madebykunal.doon.widget.Widgets
@@ -32,7 +32,7 @@ class DoonApp : Application() {
         if (Prefs.rollover) TodoRepo.rollover(Dates.today())
         Reminders.resyncAll()
         Account.onRemoteChange = { Reminders.resyncAll() }
-        Account.init(this, kotlinx.coroutines.Dispatchers.Main) { Android.create() }
+        Account.init(this, Dispatchers.Main)
     }
 
     companion object {

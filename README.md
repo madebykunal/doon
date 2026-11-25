@@ -1,33 +1,31 @@
 # Doon
 
-Offline-first, day-based to-do app with countdowns, habits and home-screen widgets. Native Android: Kotlin and Jetpack Compose.
+Day-based to-dos, countdowns and habits for Android (with home-screen widgets) and macOS. Kotlin and Compose.
+
+Works fully offline. An optional account (email and password) syncs your devices; everything is encrypted on the device with a key made from your password before it is uploaded, so the server only stores unreadable data.
 
 ## Build
 
-Open the folder in Android Studio, or from a terminal:
-
 ```bash
-./gradlew assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk (R8, signed with the debug key)
-./gradlew testDebugUnitTest
+./gradlew :app:assembleRelease      # app/build/outputs/apk/release/doon-v<version>.apk
+./gradlew :app:testDebugUnitTest :app:lintDebug
+./gradlew :desktop:macRelease       # desktop/build/release/Doon-<version>.dmg (needs a full JDK 21 with jpackage)
 ```
 
-All data stays on the device in SQLite. The app has no network permission.
+The version for every platform is set once in `gradle.properties`.
 
 ## Project layout
 
 ```
 app/src/main/java/com/madebykunal/doon/
   DoonApp.kt, MainActivity.kt   app start-up and the single activity
-  data/      SQLite database, models and repositories (all SQL lives here)
-  lib/       pure logic: dates, repeat rules, countdown and habit maths, markdown, colours
-  state/     settings, navigation, editor, dialogs, snackbar and to-do actions
-  notify/    reminders, alarms, morning digest and the full-screen alert
-  widget/    the three home-screen widgets
-  ui/        Compose screens: today, todos, lists, countdowns, habits, settings, sheets
-    components/  shared pieces (dock, sheets, pickers, icons)
-    theme/       colours, type and spacing
-app/src/main/res/   fonts, sounds, icons, widget layouts
-app/src/test/       unit tests for the logic in lib/
+  data/      SQLite database, models and repositories (all SQL lives here), sync queue
+  lib/       pure logic: dates, smart input, repeat rules, countdown and habit maths, markdown, encryption
+  state/     settings, navigation, editor, dialogs, to-do actions, account and sync
+  notify/    reminders, alarms and the full-screen alert
+  widget/    home-screen widgets
+  ui/        Compose screens: today, to-dos, lists, countdowns, habits, settings, sheets, account
+app/src/test/       unit tests for lib/
+desktop/            macOS app: compiles the shared code above plus desktop/src (window, settings, database)
 licenses/           font licences
 ```

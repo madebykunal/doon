@@ -43,7 +43,6 @@ val CHECKBOX_SIZE = 20.dp
 val RADIUS_CARD = 16.dp
 val RADIUS_DOCK = 24.dp
 val DOCK_HEIGHT = 60.dp
-val DOCK_SIDE = 16.dp
 val TOOLBAR_HEIGHT = 52.dp
 
 object Accents {
@@ -192,7 +191,6 @@ fun fitHeading(style: TextStyle): TextStyle {
 fun headingSample(id: String): TextStyle = (headings[id] ?: headings.getValue("condensed")).nav
 
 object Type {
-    val hero = style(Display, FontWeight.Bold, 88, 92)
     val numeral = style(Display, FontWeight.Bold, 56, 60)
     val title = style(Display, FontWeight.Bold, 28, 34)
     val h2 = style(Display, FontWeight.SemiBold, 20, 26)

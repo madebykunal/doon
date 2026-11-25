@@ -12,7 +12,6 @@ import com.madebykunal.doon.data.SyncRepo
 import com.madebykunal.doon.lib.Vault
 import com.madebykunal.doon.lib.VaultKeys
 import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.logging.LogLevel
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemoryCodeVerifierCache
 import io.github.jan.supabase.auth.SessionManager
@@ -22,27 +21,36 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.user.UserSession
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.exceptions.HttpRequestException
+import io.github.jan.supabase.logging.LogLevel
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
-import io.ktor.client.engine.HttpClientEngine
-import kotlinx.coroutines.Dispatchers
+import io.github.jan.supabase.realtime.Realtime
+import io.github.jan.supabase.realtime.RealtimeChannel
+import io.github.jan.supabase.realtime.broadcast.BroadcastPayload
+import io.github.jan.supabase.realtime.channel
+import io.github.jan.supabase.realtime.realtime
+import io.ktor.client.engine.cio.CIO
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.time.Instant
 import java.time.OffsetDateTime
 
@@ -52,12 +60,19 @@ sealed interface AuthResult {
     data class Failed(val message: String) : AuthResult
 }
 
+/**
+ * Optional account and sync. Local edits are pushed half a second after they happen and announced on the
+ * user's private realtime channel; other devices pull when they hear it, when they come to the front, and on launch.
+ * See data/SyncRepo.kt for what is stored locally and lib/Vault.kt for the encryption.
+ */
 object Account {
     private const val URL = "https://jsnbnbcteqhiuyklvxzs.supabase.co"
     private const val KEY = "sb_publishable_vADSMySXyv6CzgqNzzZYZQ_3OxPF323"
+    private const val PUSH_DELAY_MS = 500L
     private const val PUSH_BATCH = 200
     private const val PULL_PAGE = 500L
-    private const val OVERLAP_SECONDS = 30L
+    private const val OVERLAP_SECONDS = 5L
+    private const val CHANGED = "changed"
     private const val RELOG = "Log in again to keep syncing."
     private const val OFFLINE = "Offline. Changes will sync when you're back online."
 
@@ -72,39 +87,59 @@ object Account {
     var onRemoteChange: (Set<String>) -> Unit = {}
 
     private lateinit var prefs: SharedPreferences
-    private lateinit var engine: () -> HttpClientEngine
+    private lateinit var scope: CoroutineScope
+    private val json = Json { ignoreUnknownKeys = true }
     private var client: SupabaseClient? = null
     private var keys: VaultKeys? = null
-    private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+    private var foreground = false
+    private var channel: RealtimeChannel? = null
+    private var listening: Job? = null
+    private var debounce: Job? = null
     private var running = false
     private var again = false
+    private var wantPull = false
     private var applying = false
-    private var debounce: kotlinx.coroutines.Job? = null
-    private val json = Json { ignoreUnknownKeys = true }
 
-    fun init(context: Context, main: CoroutineDispatcher, engine: () -> HttpClientEngine) {
+    /** [main] must be the thread the database and Compose state are used on. */
+    fun init(context: Context, main: CoroutineDispatcher) {
         scope = CoroutineScope(SupervisorJob() + main)
         prefs = context.getSharedPreferences("account", Context.MODE_PRIVATE)
-        this.engine = engine
         val savedKey = prefs.getString("key", null)
+        if (savedKey != null) keys = VaultKeys(Vault.decode(savedKey))
         email = prefs.getString("email", null)?.takeIf { savedKey != null }
         lastSynced = prefs.getString("lastSynced", null)?.toLongOrNull() ?: 0L
-        if (savedKey != null) keys = VaultKeys(Vault.decode(savedKey))
-        Live.listen { if (signedIn && !applying) requestSync(1500) }
-        if (signedIn) requestSync()
+        Live.listen { if (signedIn && !applying) requestSync(PUSH_DELAY_MS) }
+        if (signedIn) requestSync(pull = true)
     }
 
-    private fun client(): SupabaseClient = client ?: createSupabaseClient(URL, KEY) {
-        httpEngine = engine()
-        defaultLogLevel = LogLevel.NONE
-        install(Auth) {
-            sessionManager = PrefsSessions(prefs, json)
-            codeVerifierCache = MemoryCodeVerifierCache()
-            enableLifecycleCallbacks = false
-            alwaysAutoRefresh = true
+    fun setForeground(on: Boolean) {
+        foreground = on
+        if (!signedIn) return
+        requestSync(pull = on)
+        if (on) listen() else stopListening()
+    }
+
+    fun requestSync(wait: Long = 0, pull: Boolean = false) {
+        if (keys == null) return
+        if (pull) wantPull = true
+        debounce?.cancel()
+        debounce = scope.launch {
+            delay(wait)
+            scope.launch { run() }
         }
-        install(Postgrest)
-    }.also { client = it }
+    }
+
+    fun flushThen(done: () -> Unit) {
+        if (keys == null) return done()
+        debounce?.cancel()
+        scope.launch {
+            withTimeoutOrNull(4000) {
+                while (running) delay(50)
+                run()
+            }
+            done()
+        }
+    }
 
     suspend fun logIn(address: String, password: String): AuthResult = guard {
         val c = client()
@@ -126,6 +161,32 @@ object Account {
         if (c.auth.currentSessionOrNull() == null) AuthResult.ConfirmEmail else unlock(c, address, password)
     }
 
+    fun logOut() {
+        val c = client
+        stopListening()
+        scope.launch { runCatching { c?.auth?.signOut() } }
+        keys = null
+        email = null
+        problem = null
+        lastSynced = 0L
+        prefs.edit().remove("key").remove("email").remove("cursor").remove("lastSynced").remove("session").apply()
+        SyncRepo.forgetSeen()
+    }
+
+    private fun client(): SupabaseClient = client ?: createSupabaseClient(URL, KEY) {
+        httpEngine = CIO.create()
+        defaultLogLevel = LogLevel.NONE
+        install(Auth) {
+            sessionManager = PrefsSessions(prefs, json)
+            codeVerifierCache = MemoryCodeVerifierCache()
+            enableLifecycleCallbacks = false
+            alwaysAutoRefresh = true
+        }
+        install(Postgrest)
+        install(Realtime)
+    }.also { client = it }
+
+    /** Derives the key from the password, creating the vault for a new account, then merges this device in. */
     private suspend fun unlock(c: SupabaseClient, address: String, password: String): AuthResult {
         val userId = c.auth.currentUserOrNull()?.id ?: return AuthResult.Failed("Couldn't log in. Try again.")
         val vault = JSONArray(c.from("vaults").select(Columns.raw("salt,check_blob")).data).optJSONObject(0)
@@ -133,12 +194,11 @@ object Account {
         if (vault == null) {
             val salt = Vault.newSalt()
             master = withContext(Dispatchers.Default) { Vault.derive(password, salt) }
-            val k = VaultKeys(master)
             c.from("vaults").insert(buildJsonArray {
                 add(buildJsonObject {
                     put("user_id", userId)
                     put("salt", salt)
-                    put("check_blob", Vault.seal(k.seal, Vault.CHECK))
+                    put("check_blob", Vault.seal(VaultKeys(master).seal, Vault.CHECK))
                 })
             })
         } else {
@@ -156,21 +216,24 @@ object Account {
         prefs.edit().putString("key", Vault.encode(master)).putString("email", address).remove("cursor").apply()
         email = address
         problem = null
-        requestSync()
+        requestSync(pull = true)
+        listen()
         return AuthResult.Done
     }
 
     private suspend fun guard(block: suspend () -> AuthResult): AuthResult = try {
         block()
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: AuthRestException) {
         runCatching { client?.auth?.signOut() }
         AuthResult.Failed(authMessage(e.error))
     } catch (e: HttpRequestException) {
         AuthResult.Failed("Can't reach the server. Check your connection.")
-    } catch (e: java.io.IOException) {
+    } catch (e: IOException) {
         AuthResult.Failed("Can't reach the server. Check your connection.")
     } catch (e: Exception) {
-        AuthResult.Failed("Something went wrong. Try again.")
+        AuthResult.Failed("Something went wrong (${e.javaClass.simpleName}). Try again.")
     }
 
     private fun authMessage(code: String): String = when (code) {
@@ -184,36 +247,41 @@ object Account {
         else -> "Couldn't log in. Try again."
     }
 
-    fun logOut() {
-        val c = client
-        scope.launch { runCatching { c?.auth?.signOut() } }
-        keys = null
-        email = null
-        problem = null
-        lastSynced = 0L
-        prefs.edit().remove("key").remove("email").remove("cursor").remove("lastSynced").remove("session").apply()
-        SyncRepo.forgetSeen()
-    }
-
-    fun requestSync(wait: Long = 0) {
-        if (keys == null) return
-        debounce?.cancel()
-        debounce = scope.launch {
-            delay(wait)
-            scope.launch { run() }
-        }
-    }
-
-    fun flushThen(done: () -> Unit) {
-        if (keys == null) return done()
-        debounce?.cancel()
-        scope.launch {
-            withTimeoutOrNull(4000) {
-                while (running) delay(50)
-                run()
+    /** Joins the private channel `sync:<user id>` while the app is in front. */
+    private fun listen() {
+        if (!foreground || keys == null || listening != null) return
+        val c = client()
+        listening = scope.launch {
+            try {
+                c.auth.awaitInitialization()
+                val userId = c.auth.currentSessionOrNull()?.user?.id ?: c.auth.currentUserOrNull()?.id ?: return@launch
+                val ch = c.channel("sync:$userId") { isPrivate = true }
+                channel = ch
+                launch { ch.broadcastFlow(CHANGED).collect { requestSync(pull = true) } }
+                var joined = false
+                launch {
+                    ch.status.collect { status ->
+                        if (status != RealtimeChannel.Status.SUBSCRIBED) return@collect
+                        if (joined) requestSync(pull = true)
+                        joined = true
+                    }
+                }
+                ch.subscribe()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                listening = null
             }
-            done()
         }
+    }
+
+    private fun stopListening() {
+        listening?.cancel()
+        listening = null
+        val ch = channel ?: return
+        channel = null
+        val c = client ?: return
+        scope.launch { runCatching { c.realtime.removeChannel(ch) } }
     }
 
     private suspend fun run() {
@@ -223,11 +291,14 @@ object Account {
         }
         running = true
         syncing = true
+        var pull = false
         try {
             var ok: Boolean
             do {
                 again = false
-                ok = syncOnce()
+                pull = wantPull
+                wantPull = false
+                ok = syncOnce(pull)
             } while (again && ok)
             if (ok) {
                 problem = null
@@ -236,26 +307,38 @@ object Account {
             } else if (keys != null) {
                 problem = RELOG
             }
-        } catch (e: AuthRestException) {
-            problem = RELOG
-        } catch (e: HttpRequestException) {
-            problem = OFFLINE
-        } catch (e: java.io.IOException) {
-            problem = OFFLINE
+        } catch (e: CancellationException) {
+            wantPull = wantPull || pull
+            throw e
         } catch (e: Exception) {
-            problem = "Couldn't sync. Doon will try again."
+            wantPull = wantPull || pull
+            problem = when (e) {
+                is AuthRestException -> RELOG
+                is HttpRequestException, is IOException -> OFFLINE
+                else -> "Couldn't sync. Doon will try again."
+            }
         } finally {
             running = false
             syncing = false
         }
     }
 
-    private suspend fun syncOnce(): Boolean {
+    private suspend fun syncOnce(pull: Boolean): Boolean {
         val k = keys ?: return true
         val c = client()
         c.auth.awaitInitialization()
         val session = c.auth.currentSessionOrNull() ?: return false
         val userId = session.user?.id ?: c.auth.currentUserOrNull()?.id
+        if (push(c, k, userId)) {
+            runCatching { channel?.broadcast(CHANGED, BroadcastPayload.Json(JsonObject(emptyMap()))) }
+        }
+        if (pull) pull(c, k)
+        return true
+    }
+
+    /** Sends every queued row; returns whether anything went up. */
+    private suspend fun push(c: SupabaseClient, k: VaultKeys, userId: String?): Boolean {
+        var sent = false
         while (true) {
             val batch = SyncRepo.pending(PUSH_BATCH)
             if (batch.isEmpty()) break
@@ -270,12 +353,19 @@ object Account {
                     })
                 }
             }
-            if (body.isNotEmpty()) c.from("records").upsert(body) { onConflict = "user_id,rid" }
+            if (body.size > 0) {
+                c.from("records").upsert(body) { onConflict = "user_id,rid" }
+                sent = true
+            }
             SyncRepo.markPushed(batch)
             if (batch.size < PUSH_BATCH) break
         }
-        var cursor = prefs.getString("cursor", null)
-        var from = cursor?.let { OffsetDateTime.parse(it).toInstant().minusSeconds(OVERLAP_SECONDS) } ?: Instant.EPOCH
+        return sent
+    }
+
+    /** Fetches rows changed on the server since the saved cursor, page by page. */
+    private suspend fun pull(c: SupabaseClient, k: VaultKeys) {
+        var from = prefs.getString("cursor", null)?.let { OffsetDateTime.parse(it).toInstant().minusSeconds(OVERLAP_SECONDS) } ?: Instant.EPOCH
         while (true) {
             val since = from.toString()
             val page = JSONArray(
@@ -294,29 +384,21 @@ object Account {
                 incoming.add(Incoming(p.getString("t"), p.getString("k"), r.getLong("modified"), p.getJSONObject("r")))
             }
             applying = true
-            val changed = try {
-                SyncRepo.apply(incoming)
+            try {
+                val changed = SyncRepo.apply(incoming)
+                if (changed.isNotEmpty()) {
+                    Live.changed(*changed.toTypedArray())
+                    onRemoteChange(changed)
+                }
             } finally {
                 applying = false
             }
-            if (changed.isNotEmpty()) {
-                applying = true
-                try {
-                    Live.changed(*changed.toTypedArray())
-                } finally {
-                    applying = false
-                }
-                onRemoteChange(changed)
-            }
-            cursor = page.getJSONObject(page.length() - 1).getString("server_at")
+            val cursor = page.getJSONObject(page.length() - 1).getString("server_at")
             prefs.edit().putString("cursor", cursor).apply()
             if (page.length() < PULL_PAGE) break
             from = OffsetDateTime.parse(cursor).toInstant()
         }
-        return true
     }
-
-    private fun JsonArray.isNotEmpty() = size > 0
 }
 
 private class PrefsSessions(private val prefs: SharedPreferences, private val json: Json) : SessionManager {

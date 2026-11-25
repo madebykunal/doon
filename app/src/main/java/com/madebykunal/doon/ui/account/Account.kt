@@ -149,7 +149,7 @@ fun AccountRows() {
     }
     val relog = Account.needsLogIn
     OptionRow(email, status, onClick = if (relog) ({ Nav.openSheet(SheetRoute.Account()) }) else null)
-    OptionRow("Sync now") { Account.requestSync() }
+    OptionRow("Sync now") { Account.requestSync(pull = true) }
     OptionRow("Log out", "Your data stays on this device", destructive = true) {
         Dialogs.show(
             "Log out?",

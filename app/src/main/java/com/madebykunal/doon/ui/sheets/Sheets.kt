@@ -307,20 +307,6 @@ private fun MoveToSheet(id: String?, fromDate: DateStr?) {
 }
 
 @Composable
-private fun NameRow(emoji: String?, onEmoji: ((String) -> Unit)?, content: @Composable () -> Unit) {
-    val c = colors
-    Row(Modifier.fillMaxWidth().padding(horizontal = GUTTER, vertical = Space.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-        if (onEmoji != null) {
-            Box(
-                Modifier.size(48.dp).clip(RectangleShape).background(c.accentTint).tap(label = "Change emoji") { Nav.openSheet(SheetRoute.Emoji(onEmoji)) },
-                contentAlignment = Alignment.Center,
-            ) { Txt(emoji ?: "＋", Type.h2, unscaled = true) }
-        }
-        Box(Modifier.weight(1f)) { content() }
-    }
-}
-
-@Composable
 private fun ListEditorSheet(listId: String?, groupId: String?, mode: String?) {
     val c = colors
     val close = LocalSheetClose.current

@@ -34,9 +34,6 @@ object Prefs {
     @set:JvmName("assign_celebration")
     var celebration by mutableStateOf(true)
         private set
-    @set:JvmName("assign_weekStrip")
-    var weekStrip by mutableStateOf(true)
-        private set
     @set:JvmName("assign_listFolderCounts")
     var listFolderCounts by mutableStateOf(true)
         private set
@@ -52,18 +49,7 @@ object Prefs {
     @set:JvmName("assign_weekStripTop")
     var weekStripTop by mutableStateOf(false)
         private set
-    @set:JvmName("assign_weekBand")
-    var weekBand by mutableStateOf(true)
-        private set
-    @set:JvmName("assign_digestEnabled")
-    var digestEnabled by mutableStateOf(false)
-        private set
-    @set:JvmName("assign_digestTime")
-    var digestTime by mutableStateOf("08:00")
-        private set
-    @set:JvmName("assign_defaultCountdownAlerts")
-    var defaultCountdownAlerts by mutableStateOf(listOf(0))
-        private set
+    val defaultCountdownAlerts = listOf(0)
     @set:JvmName("assign_fullScreenAlerts")
     var fullScreenAlerts by mutableStateOf(false)
         private set
@@ -122,16 +108,11 @@ object Prefs {
         rollover = prefs.getBoolean("rollover", rollover)
         weekStartsOn = prefs.getInt("weekStartsOn", -1).takeIf { it >= 0 }
         celebration = prefs.getBoolean("celebration", celebration)
-        weekStrip = prefs.getBoolean("weekStrip", weekStrip)
-        weekBand = prefs.getBoolean("weekBand", weekBand)
         weekStripTop = prefs.getBoolean("weekStripTop", weekStripTop)
         listFolderCounts = prefs.getBoolean("listFolderCounts", listFolderCounts)
         listCounts = prefs.getBoolean("listCounts", listCounts)
         soonShowPast = prefs.getBoolean("soonShowPast", soonShowPast)
         habitWeekDots = prefs.getBoolean("habitWeekDots", habitWeekDots)
-        digestTime = prefs.getString("digestTime", digestTime)!!
-        defaultCountdownAlerts = prefs.getString("defaultCountdownAlerts", null)
-            ?.split(",")?.mapNotNull { it.toIntOrNull() } ?: defaultCountdownAlerts
         fullScreenAlerts = prefs.getBoolean("fullScreenAlerts", fullScreenAlerts)
         font = prefs.getString("font", font)!!
         tabStyle = prefs.getString("tabStyle", tabStyle)!!
@@ -165,16 +146,11 @@ object Prefs {
     fun setRollover(v: Boolean) { rollover = v; saved("rollover") { putBoolean("rollover", v) } }
     fun setWeekStartsOn(v: Int) { weekStartsOn = v; saved("weekStartsOn") { putInt("weekStartsOn", v) } }
     fun setCelebration(v: Boolean) { celebration = v; saved("celebration") { putBoolean("celebration", v) } }
-    fun setWeekStrip(v: Boolean) { weekStrip = v; saved("weekStrip") { putBoolean("weekStrip", v) } }
     fun setListFolderCounts(v: Boolean) { listFolderCounts = v; saved("listFolderCounts") { putBoolean("listFolderCounts", v) } }
     fun setListCounts(v: Boolean) { listCounts = v; saved("listCounts") { putBoolean("listCounts", v) } }
     fun setSoonShowPast(v: Boolean) { soonShowPast = v; saved("soonShowPast") { putBoolean("soonShowPast", v) } }
     fun setHabitWeekDots(v: Boolean) { habitWeekDots = v; saved("habitWeekDots") { putBoolean("habitWeekDots", v) } }
     fun setWeekStripTop(v: Boolean) { weekStripTop = v; saved("weekStripTop") { putBoolean("weekStripTop", v) } }
-    fun setWeekBand(v: Boolean) { weekBand = v; saved("weekBand") { putBoolean("weekBand", v) } }
-    fun setDigestEnabled(v: Boolean) { digestEnabled = v; saved("digestEnabled") { putBoolean("digestEnabled", v) } }
-    fun setDigestTime(v: String) { digestTime = v; saved("digestTime") { putString("digestTime", v) } }
-    fun setDefaultCountdownAlerts(v: List<Int>) { defaultCountdownAlerts = v; saved("defaultCountdownAlerts") { putString("defaultCountdownAlerts", v.joinToString(",")) } }
     fun setFullScreenAlerts(v: Boolean) { fullScreenAlerts = v; saved("fullScreenAlerts") { putBoolean("fullScreenAlerts", v) } }
     fun setTaskSound(v: String) { taskSound = v; saved("taskSound") { putString("taskSound", v) } }
     fun setCountdownSound(v: String) { countdownSound = v; saved("countdownSound") { putString("countdownSound", v) } }

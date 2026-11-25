@@ -64,7 +64,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 val LocalSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
-val LocalSheetTall = staticCompositionLocalOf { false }
 
 private const val HALF = 0.55f
 private const val WIDE_SCREEN_DP = 840

@@ -79,7 +79,8 @@ import com.madebykunal.doon.lib.Dates
 import com.madebykunal.doon.notify.Reminders
 import com.madebykunal.doon.state.Account
 import com.madebykunal.doon.state.DialogAction
-import io.ktor.client.engine.cio.CIO
+import java.awt.EventQueue
+import java.util.concurrent.Executor
 import kotlinx.coroutines.asCoroutineDispatcher
 import com.madebykunal.doon.state.Dialogs
 import com.madebykunal.doon.state.Editor
@@ -193,7 +194,8 @@ fun main() {
     Db.open()
     runCatching { ListRepo.seedDefaults() }
     if (Prefs.rollover) TodoRepo.rollover(Dates.today())
-    Account.init(Context(), java.util.concurrent.Executor { java.awt.EventQueue.invokeLater(it) }.asCoroutineDispatcher()) { CIO.create() }
+    Account.init(Context(), Executor { EventQueue.invokeLater(it) }.asCoroutineDispatcher())
+    if (System.getenv("DOON_TRAIN") == null) Account.setForeground(true)
     application {
         val state = rememberWindowState(width = 1180.dp, height = 800.dp)
         Window(
@@ -209,7 +211,7 @@ fun main() {
             LaunchedEffect(Unit) {
                 window.minimumSize = Dimension(940, 620)
                 window.addWindowFocusListener(object : java.awt.event.WindowAdapter() {
-                    override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = Account.requestSync()
+                    override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = Account.requestSync(pull = true)
                 })
                 if (isMac) {
                     window.rootPane.putClientProperty("apple.awt.fullWindowContent", true)

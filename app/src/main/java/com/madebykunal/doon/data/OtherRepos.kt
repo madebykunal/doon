@@ -13,8 +13,6 @@ object ListRepo {
 
     fun get(id: String): TodoList? = Db.one("SELECT * FROM lists WHERE id = ?", listOf(id), TodoList::from)
 
-    fun isLive(id: String): Boolean = Db.one("SELECT deleted_at IS NULL FROM lists WHERE id = ?", listOf(id)) { it.getInt(0) == 1 } ?: false
-
     fun counts(): Map<String, Int> = Db.query(
         "SELECT list_id, count(*) FROM todos WHERE list_id IS NOT NULL AND completed_at IS NULL AND is_heading = 0 AND deleted_at IS NULL GROUP BY list_id",
     ) { it.getString(0) to it.getInt(1) }.toMap()

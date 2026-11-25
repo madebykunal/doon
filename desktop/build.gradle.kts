@@ -26,11 +26,12 @@ dependencies {
         exclude(group = "org.jetbrains.compose.material")
         exclude(group = "org.jetbrains.compose.material3")
     }
-    implementation("org.json:json:20250517")
+    implementation("org.json:json:20260814")
     implementation(platform("io.github.jan-tennert.supabase:bom:3.9.0"))
     implementation("io.github.jan-tennert.supabase:auth-kt")
     implementation("io.github.jan-tennert.supabase:postgrest-kt")
-    implementation("io.ktor:ktor-client-cio:3.6.0")
+    implementation("io.github.jan-tennert.supabase:realtime-kt")
+    implementation("io.ktor:ktor-client-cio:3.6.2")
     sqlite("org.xerial:sqlite-jdbc:3.54.1.0") { isTransitive = false }
     implementation(files(layout.buildDirectory.file("slim/sqlite-jdbc.jar")).builtBy("slimSqlite"))
 }
@@ -111,8 +112,7 @@ compose.desktop {
             packageVersion = "1.0.0"
             description = "Day-based to-dos, countdowns and habits"
             vendor = "Kunal Singh"
-            modules("java.instrument", "java.prefs", "java.sql", "jdk.unsupported", "jdk.crypto.ec")
-            includeAllModules = false
+            includeAllModules = true
             macOS {
                 bundleID = "com.madebykunal.doon"
                 dockName = "Doon"
@@ -128,21 +128,42 @@ compose.desktop {
             }
         }
         buildTypes.release.proguard {
-            isEnabled.set(true)
-            obfuscate.set(false)
-            configurationFiles.from(project.file("rules.pro"))
+            isEnabled.set(false)
         }
     }
 }
 
-tasks.register<Copy>("macRelease") {
-    val name = "Doon-${providers.gradleProperty("doon.version").get()}.dmg"
+tasks.register("macRelease") {
+    description = "Builds desktop/build/release/Doon-<version>.dmg with Doon's icon on the volume and the file."
     dependsOn("packageReleaseDmg")
-    from(layout.buildDirectory.dir("compose/binaries/main-release/dmg")) {
-        include("*.dmg")
-        rename { name }
+    val version = providers.gradleProperty("doon.version").get()
+    val built = layout.buildDirectory.dir("compose/binaries/main-release/dmg")
+    val out = layout.buildDirectory.file("release/Doon-$version.dmg")
+    val icon = project.file("icons/Doon.icns")
+    val work = layout.buildDirectory.dir("tmp/dmg")
+    doLast {
+        fun sh(vararg cmd: String) = check(ProcessBuilder(*cmd).inheritIO().start().waitFor() == 0) { cmd.joinToString(" ") }
+        val source = built.get().asFile.listFiles { f -> f.extension == "dmg" }!!.single()
+        val dir = work.get().asFile.apply { deleteRecursively(); mkdirs() }
+        val rw = File(dir, "rw.dmg")
+        val mount = File(dir, "mnt").apply { mkdirs() }
+        val target = out.get().asFile.apply { parentFile.deleteRecursively(); parentFile.mkdirs() }
+        sh("hdiutil", "convert", source.path, "-quiet", "-format", "UDRW", "-o", rw.path)
+        sh("hdiutil", "attach", rw.path, "-quiet", "-nobrowse", "-noautoopen", "-mountpoint", mount.path)
+        try {
+            icon.copyTo(File(mount, ".VolumeIcon.icns"), overwrite = true)
+            sh("SetFile", "-a", "C", mount.path)
+        } finally {
+            sh("hdiutil", "detach", mount.path, "-quiet")
+        }
+        sh("hdiutil", "convert", rw.path, "-quiet", "-format", "UDZO", "-imagekey", "zlib-level=9", "-o", target.path)
+        sh(
+            "osascript", "-l", "JavaScript", "-e",
+            "ObjC.import('AppKit'); $.NSWorkspace.sharedWorkspace.setIconForFileOptions($.NSImage.alloc.initWithContentsOfFile('${icon.path}'), '${target.path}', 0)",
+        )
+        dir.deleteRecursively()
+        source.delete()
     }
-    into(layout.buildDirectory.dir("release"))
 }
 
 tasks.register("trainMacApp") {

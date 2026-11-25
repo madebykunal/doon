@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
         if (Prefs.rollover) TodoRepo.rollover(Ui.today)
         Widgets.requestSync()
         DoonApp.eraseDeleted()
-        Account.requestSync()
+        Account.setForeground(true)
     }
 
     override fun onStop() {
@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
         if (DoonApp.ready) {
             Editor.commitAll()
             DoonApp.eraseDeleted()
-            Account.requestSync()
+            Account.setForeground(false)
         }
     }
 

@@ -378,7 +378,7 @@ private fun PermissionRow(title: String, reason: String, granted: Boolean, neede
     val c = colors
     val canAct = onOpen != null && !granted
     Row(
-        Modifier.fillMaxWidth().then(if (canAct) Modifier.tap(pressedColor = c.hairline, label = "Allow $title") { onOpen?.invoke() } else Modifier)
+        Modifier.fillMaxWidth().then(if (canAct) Modifier.tap(pressedColor = c.hairline, label = "Allow $title") { onOpen() } else Modifier)
             .padding(horizontal = GUTTER, vertical = Space.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),

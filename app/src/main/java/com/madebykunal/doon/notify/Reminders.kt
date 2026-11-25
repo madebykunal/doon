@@ -40,12 +40,10 @@ data class PlannedAlert(val offset: Int, val at: Long)
 object Reminders {
     const val ACTION_TODO = "todo"
     const val ACTION_COUNTDOWN = "countdown"
-    const val ACTION_DIGEST = "digest"
     const val ACTION_MIDNIGHT = "midnight"
     private const val CH_TASKS = "tasks"
     private const val CH_COUNTDOWNS = "countdowns"
     private const val CH_DIGEST = "digest"
-    private const val DIGEST_NOTIFICATION = 1
     private const val DEFAULT_ALERT_HOUR = 9
 
     private val ctx: Context get() = DoonApp.context
@@ -90,7 +88,6 @@ object Reminders {
         val wanted = listOf(
             channel(CH_TASKS, "To-do reminders", NotificationManager.IMPORTANCE_HIGH, R.raw.tasks_notification),
             channel(CH_COUNTDOWNS, "Countdowns", NotificationManager.IMPORTANCE_HIGH, R.raw.countdown_notification),
-            channel(CH_DIGEST, "Morning digest", NotificationManager.IMPORTANCE_DEFAULT, R.raw.tasks_notification),
         )
         val keep = wanted.map { it.id }.toSet()
         notifications.notificationChannels.forEach { existing ->
@@ -203,17 +200,6 @@ object Reminders {
         }
     }
 
-    fun syncDigest(ask: Boolean = false) {
-        cancelAlarm(ACTION_DIGEST, "next")
-        if (!Prefs.digestEnabled) return
-        val (h, m) = parseTime(Prefs.digestTime, 8)
-        val now = System.currentTimeMillis()
-        var at = Dates.toMillis(Dates.today(), h, m)
-        if (at <= now) at = Dates.toMillis(Dates.addDays(Dates.today(), 1), h, m)
-        schedule(ACTION_DIGEST, "next", at, exactWanted = false)
-        if (ask) askPermission()
-    }
-
     fun scheduleMidnight() {
         val at = System.currentTimeMillis() + Dates.msUntilNextMidnight() + 1000
         schedule(ACTION_MIDNIGHT, "next", at, exactWanted = false)
@@ -222,7 +208,6 @@ object Reminders {
     fun resyncAll() {
         TodoRepo.pendingReminderIds(System.currentTimeMillis()).forEach { syncTodo(it) }
         CountdownRepo.all().filter { it.notify.isNotEmpty() || it.notificationIds.isNotEmpty() }.forEach { syncCountdown(it.id) }
-        syncDigest()
         scheduleMidnight()
     }
 
@@ -322,7 +307,6 @@ object Reminders {
         when (action) {
             ACTION_TODO -> fireTodo(key)
             ACTION_COUNTDOWN -> fireCountdown(key)
-            ACTION_DIGEST -> fireDigest()
             ACTION_MIDNIGHT -> DoonApp.dayChanged()
         }
     }
@@ -354,27 +338,5 @@ object Reminders {
         syncCountdown(id)
     }
 
-    private fun fireDigest() {
-        val today = Dates.today()
-        SeriesRepo.materialize(today, today)
-        val open = TodoRepo.countOpenOn(today)
-        val upcoming = CountdownMath.sort(
-            CountdownRepo.all().filter { it.archivedAt == null && it.kind != "since" && !CountdownMath.isPast(it.dates, today) },
-            today,
-        ) { it.dates }.firstOrNull()
-        val body = digestBody(open, upcoming?.let { it.title to CountdownMath.daysUntil(it.dates, today) })
-        post(CH_DIGEST, DIGEST_NOTIFICATION, "Good morning", body, openApp("day", today), null)
-        syncDigest()
-    }
-
-    fun digestBody(openCount: Int, next: Pair<String, Int>?): String {
-        val todos = if (openCount == 0) "Nothing planned today" else "$openCount ${if (openCount == 1) "to-do" else "to-dos"} today"
-        if (next == null) return todos
-        val (title, days) = next
-        return if (days == 0) "$todos · $title today" else "$todos · ${if (days == 1) "1 day to" else "$days days to"} $title"
-    }
-
     fun homeOf(todoId: String): Home? = TodoRepo.get(todoId)?.let { t -> t.date?.let { Home.Day(it) } ?: t.listId?.let { Home.InList(it) } }
-
-    val mainComponent get() = ComponentName(ctx, MainActivity::class.java)
 }
