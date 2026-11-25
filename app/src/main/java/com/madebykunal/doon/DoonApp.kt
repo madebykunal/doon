@@ -32,7 +32,7 @@ class DoonApp : Application() {
         if (Prefs.rollover) TodoRepo.rollover(Dates.today())
         Reminders.resyncAll()
         Account.onRemoteChange = { Reminders.resyncAll() }
-        Account.init(this) { Android.create() }
+        Account.init(this, kotlinx.coroutines.Dispatchers.Main) { Android.create() }
     }
 
     companion object {

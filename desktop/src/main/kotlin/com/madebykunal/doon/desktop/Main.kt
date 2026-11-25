@@ -80,6 +80,7 @@ import com.madebykunal.doon.notify.Reminders
 import com.madebykunal.doon.state.Account
 import com.madebykunal.doon.state.DialogAction
 import io.ktor.client.engine.cio.CIO
+import kotlinx.coroutines.asCoroutineDispatcher
 import com.madebykunal.doon.state.Dialogs
 import com.madebykunal.doon.state.Editor
 import com.madebykunal.doon.state.Nav
@@ -192,7 +193,7 @@ fun main() {
     Db.open()
     runCatching { ListRepo.seedDefaults() }
     if (Prefs.rollover) TodoRepo.rollover(Dates.today())
-    Account.init(Context()) { CIO.create() }
+    Account.init(Context(), java.util.concurrent.Executor { java.awt.EventQueue.invokeLater(it) }.asCoroutineDispatcher()) { CIO.create() }
     application {
         val state = rememberWindowState(width = 1180.dp, height = 800.dp)
         Window(

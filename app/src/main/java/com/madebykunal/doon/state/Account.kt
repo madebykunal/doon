@@ -28,7 +28,9 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -73,14 +75,15 @@ object Account {
     private lateinit var engine: () -> HttpClientEngine
     private var client: SupabaseClient? = null
     private var keys: VaultKeys? = null
-    private val scope = MainScope()
+    private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private var running = false
     private var again = false
     private var applying = false
     private var debounce: kotlinx.coroutines.Job? = null
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun init(context: Context, engine: () -> HttpClientEngine) {
+    fun init(context: Context, main: CoroutineDispatcher, engine: () -> HttpClientEngine) {
+        scope = CoroutineScope(SupervisorJob() + main)
         prefs = context.getSharedPreferences("account", Context.MODE_PRIVATE)
         this.engine = engine
         val savedKey = prefs.getString("key", null)
