@@ -1,0 +1,18 @@
+-keep class com.madebykunal.doon.desktop.MainKt { *; }
+-keep class org.sqlite.** { *; }
+-keep class io.github.jan.supabase.** { *; }
+-keep class io.ktor.** { *; }
+-keep class kotlinx.serialization.** { *; }
+-keep class kotlinx.coroutines.** { *; }
+-keep class kotlin.Metadata { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+-dontwarn io.ktor.**
+-dontwarn io.github.jan.supabase.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.slf4j.**
+-dontwarn org.json.**
+-dontwarn org.sqlite.**
+-dontwarn kotlinx.**
+-dontwarn androidx.compose.material.**
+-dontwarn kotlin.**
+-dontwarn co.touchlab.**

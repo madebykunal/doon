@@ -18,6 +18,14 @@ val sqliteNatives = when {
 
 val sqlite: Configuration by configurations.creating
 
+configurations.runtimeClasspath {
+    exclude(group = "io.ktor", module = "ktor-server-core")
+    exclude(group = "io.ktor", module = "ktor-server-core-jvm")
+    exclude(group = "io.ktor", module = "ktor-server-cio")
+    exclude(group = "io.ktor", module = "ktor-server-cio-jvm")
+    exclude(group = "com.typesafe", module = "config")
+}
+
 dependencies {
     implementation(compose.runtime)
     implementation(compose.foundation)
@@ -112,7 +120,8 @@ compose.desktop {
             packageVersion = "1.0.0"
             description = "Day-based to-dos, countdowns and habits"
             vendor = "Kunal Singh"
-            includeAllModules = true
+            modules("java.instrument", "java.management", "java.prefs", "java.sql", "jdk.unsupported", "jdk.crypto.ec")
+            includeAllModules = false
             macOS {
                 bundleID = "com.madebykunal.doon"
                 dockName = "Doon"
@@ -128,7 +137,11 @@ compose.desktop {
             }
         }
         buildTypes.release.proguard {
-            isEnabled.set(false)
+            version.set("7.10.0")
+            isEnabled.set(true)
+            obfuscate.set(false)
+            optimize.set(false)
+            configurationFiles.from(project.file("rules.pro"))
         }
     }
 }
