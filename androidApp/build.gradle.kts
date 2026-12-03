@@ -55,6 +55,16 @@ android {
         buildConfig = true
     }
 
+    sourceSets {
+        getByName("main") {
+            kotlin.directories += "../shared/src/main/kotlin"
+            res.directories += "../shared/src/main/res"
+        }
+        getByName("test") {
+            kotlin.directories += "../shared/src/test/kotlin"
+        }
+    }
+
     androidResources {
         localeFilters += listOf("en")
     }

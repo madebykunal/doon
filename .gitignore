@@ -1,16 +1,31 @@
+# Gradle and Kotlin
 .gradle/
 .kotlin/
 build/
 local.properties
-captures/
+
+# IDEs
 .idea/
 *.iml
+.vscode/
+captures/
 .externalNativeBuild/
 .cxx/
+
+# Xcode (iosApp)
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# Signing and secrets
 *.jks
 *.keystore
 *.p12
 *.key
-.DS_Store
-.env*.local
+*.mobileprovision
 keystore.properties
+.env*.local
+
+# OS files
+.DS_Store
+Thumbs.db

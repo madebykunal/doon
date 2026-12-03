@@ -1,31 +1,57 @@
 # Doon
 
-Day-based to-dos, countdowns and habits for Android (with home-screen widgets) and macOS. Kotlin and Compose.
+Day-based to-dos, countdowns and habits. Kotlin and Compose.
 
 Works fully offline. An optional account (email and password) syncs your devices; everything is encrypted on the device with a key made from your password before it is uploaded, so the server only stores unreadable data.
 
-## Build
+## Platforms
 
-```bash
-./gradlew :app:assembleRelease      # app/build/outputs/apk/release/doon-v<version>.apk
-./gradlew :app:testDebugUnitTest :app:lintDebug
-./gradlew :desktop:macRelease       # desktop/build/release/Doon-<version>.dmg (needs a full JDK 21 with jpackage)
-```
-
-The version for every platform is set once in `gradle.properties`.
+| Platform | Folder        | Status                              |
+| -------- | ------------- | ----------------------------------- |
+| Android  | `androidApp/` | Released, with home-screen widgets  |
+| macOS    | `desktopApp/` | Released                            |
+| Windows  | `desktopApp/` | Planned (same desktop app, `.exe`)  |
+| iOS      | `iosApp/`     | Planned                             |
 
 ## Project layout
 
 ```
-app/src/main/java/com/madebykunal/doon/
-  DoonApp.kt, MainActivity.kt   app start-up and the single activity
-  data/      SQLite database, models and repositories (all SQL lives here), sync queue
-  lib/       pure logic: dates, smart input, repeat rules, countdown and habit maths, markdown, encryption
-  state/     settings, navigation, editor, dialogs, to-do actions, account and sync
-  notify/    reminders, alarms and the full-screen alert
-  widget/    home-screen widgets
-  ui/        Compose screens: today, to-dos, lists, countdowns, habits, settings, sheets, account
-app/src/test/       unit tests for lib/
-desktop/            macOS app: compiles the shared code above plus desktop/src (window, settings, database)
-licenses/           font licences
+shared/                  code used by every app
+  src/main/kotlin/com/madebykunal/doon/
+    lib/                 pure logic: dates, smart input, repeat rules, countdown and habit maths, markdown, encryption
+    data/                models and repositories (all SQL lives here), sync queue
+    state/               settings, navigation, editor, dialogs, to-do actions, account and sync
+    ui/                  Compose screens and components: today, to-dos, lists, countdowns, habits, sheets, account, theme
+  src/main/res/font/     app fonts (Latin subsets)
+  src/test/              unit tests for lib/
+
+androidApp/              Android app: start-up, database helper, reminders, widgets, settings, onboarding
+desktopApp/              desktop app (macOS, later Windows): window, sidebar, settings, JDBC database, reminders,
+                         and small stand-ins for the few Android classes the shared code uses
+licenses/                font licences
 ```
+
+Both apps compile `shared/` as part of their own sources. Platform-specific code stays in its app folder.
+
+## Build
+
+Requires JDK 21. The Android build also needs the Android SDK (set `sdk.dir` in `local.properties`).
+
+```bash
+./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug   # tests and lint
+./gradlew :desktopApp:compileKotlin                             # check the shared code on desktop
+./gradlew :androidApp:assembleRelease   # androidApp/build/outputs/apk/release/doon-v<version>.apk
+./gradlew :desktopApp:macRelease        # desktopApp/build/release/Doon-<version>.dmg (needs jpackage)
+```
+
+The version for every platform is set once in `gradle.properties`.
+
+Release signing for Android reads an optional, git-ignored `keystore.properties`; without it, release builds use the debug key.
+
+## Privacy
+
+Without an account nothing leaves the device. There is no analytics, crash reporting, ads or tracking.
+
+## Licence
+
+MIT, see `LICENSE`. Fonts are under the SIL Open Font License, see `licenses/`.

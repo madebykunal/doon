@@ -73,38 +73,8 @@ java {
 
 sourceSets {
     main {
-        kotlin.srcDir("../app/src/main/java")
-        kotlin.include(
-            "android/**",
-            "androidx/**",
-            "com/madebykunal/doon/DesktopR.kt",
-            "com/madebykunal/doon/desktop/**",
-            "com/madebykunal/doon/lib/**",
-            "com/madebykunal/doon/data/DesktopDb.kt",
-            "com/madebykunal/doon/data/Models.kt",
-            "com/madebykunal/doon/data/TodoRepo.kt",
-            "com/madebykunal/doon/data/SeriesRepo.kt",
-            "com/madebykunal/doon/data/OtherRepos.kt",
-            "com/madebykunal/doon/data/SyncRepo.kt",
-            "com/madebykunal/doon/notify/DesktopReminders.kt",
-            "com/madebykunal/doon/state/Account.kt",
-            "com/madebykunal/doon/state/AppState.kt",
-            "com/madebykunal/doon/state/Prefs.kt",
-            "com/madebykunal/doon/state/TodoActions.kt",
-            "com/madebykunal/doon/ui/account/**",
-            "com/madebykunal/doon/ui/theme/**",
-            "com/madebykunal/doon/ui/components/**",
-            "com/madebykunal/doon/ui/countdowns/**",
-            "com/madebykunal/doon/ui/habits/**",
-            "com/madebykunal/doon/ui/lists/**",
-            "com/madebykunal/doon/ui/sheets/**",
-            "com/madebykunal/doon/ui/today/**",
-            "com/madebykunal/doon/ui/todos/ItemList.kt",
-            "com/madebykunal/doon/ui/todos/TodoRow.kt",
-            "com/madebykunal/doon/ui/todos/QuickAdd.kt",
-        )
-        resources.srcDir("../app/src/main/res")
-        resources.include("font/**")
+        kotlin.srcDir("../shared/src/main/kotlin")
+        resources.srcDir("../shared/src/main/res")
     }
 }
 
@@ -147,7 +117,7 @@ compose.desktop {
 }
 
 tasks.register("macRelease") {
-    description = "Builds desktop/build/release/Doon-<version>.dmg with Doon's icon on the volume and the file."
+    description = "Builds desktopApp/build/release/Doon-<version>.dmg with Doon's icon on the volume and the file."
     dependsOn("packageReleaseDmg")
     val version = providers.gradleProperty("doon.version").get()
     val built = layout.buildDirectory.dir("compose/binaries/main-release/dmg")

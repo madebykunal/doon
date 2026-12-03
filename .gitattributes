@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+*.bat    text eol=crlf
+*.cmd    text eol=crlf
+gradlew  text eol=lf
+
+*.png  binary
+*.jpg  binary
+*.ttf  binary
+*.wav  binary
+*.ico  binary
+*.icns binary
+*.jar  binary
