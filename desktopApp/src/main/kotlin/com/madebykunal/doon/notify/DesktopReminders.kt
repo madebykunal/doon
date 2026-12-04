@@ -83,12 +83,24 @@ object Reminders {
             if (os.contains("mac")) {
                 val script = "display notification \"${escape(body)}\" with title \"${escape(title)}\" sound name \"Glass\""
                 ProcessBuilder("osascript", "-e", script).start()
-            } else if (java.awt.SystemTray.isSupported()) {
-                val tray = java.awt.SystemTray.getSystemTray()
-                val icon = java.awt.TrayIcon(java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB), "Doon")
-                tray.add(icon)
-                icon.displayMessage(title, body, java.awt.TrayIcon.MessageType.NONE)
+            } else {
+                trayIcon()?.displayMessage(title, body, java.awt.TrayIcon.MessageType.NONE)
             }
+        }
+    }
+
+    private var tray: java.awt.TrayIcon? = null
+
+    private fun trayIcon(): java.awt.TrayIcon? {
+        tray?.let { return it }
+        if (!java.awt.SystemTray.isSupported()) return null
+        val image = Thread.currentThread().contextClassLoader.getResourceAsStream("doon-icon.png")
+            ?.use { javax.imageio.ImageIO.read(it) }
+            ?: java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        return java.awt.TrayIcon(image, "Doon").also {
+            it.isImageAutoSize = true
+            java.awt.SystemTray.getSystemTray().add(it)
+            tray = it
         }
     }
 

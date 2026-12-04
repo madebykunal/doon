@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.border
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.withFrameNanos
@@ -206,6 +207,8 @@ fun main() {
             },
             state = state,
             title = "Doon",
+            icon = if (isMac) null else appIcon?.let { androidx.compose.ui.graphics.painter.BitmapPainter(it) },
+            undecorated = !isMac,
             onPreviewKeyEvent = ::shortcut,
         ) {
             LaunchedEffect(Unit) {
@@ -254,7 +257,7 @@ fun main() {
 }
 
 @Composable
-private fun Root() {
+private fun androidx.compose.ui.window.FrameWindowScope.Root() {
     val c = colors
     val shown = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -268,7 +271,7 @@ private fun Root() {
     Box(Modifier.fillMaxSize().background(c.bg).graphicsLayer { alpha = shown.value }) {
         Row(Modifier.fillMaxSize()) {
             Sidebar()
-            Box(Modifier.weight(1f).fillMaxHeight()) {
+            Box(Modifier.weight(1f).fillMaxHeight().padding(top = TITLE_BAR)) {
                 AnimatedContent(
                     targetState = Nav.overlay.isNotEmpty(),
                     transitionSpec = {
@@ -289,6 +292,8 @@ private fun Root() {
             SheetHost { SheetContent(it) }
             DialogHost()
         }
+        TitleBar()
+        if (!isMac) Box(Modifier.fillMaxSize().border(1.dp, c.hairline))
     }
 }
 

@@ -99,6 +99,9 @@ compose.desktop {
                 iconFile.set(project.file("icons/Doon.icns"))
             }
             windows {
+                packageVersion = doonVersion
+                menu = true
+                shortcut = true
                 menuGroup = "Doon"
                 dirChooser = true
                 perUserInstall = true
@@ -147,6 +150,16 @@ tasks.register("macRelease") {
         dir.deleteRecursively()
         source.delete()
     }
+}
+
+tasks.register<Copy>("windowsRelease") {
+    description = "Builds desktopApp/build/release/Doon-<version>.exe, a per-user installer that needs no administrator rights."
+    dependsOn("packageReleaseExe")
+    from(layout.buildDirectory.dir("compose/binaries/main-release/exe")) {
+        include("*.exe")
+        rename { "Doon-$doonVersion.exe" }
+    }
+    into(layout.buildDirectory.dir("release"))
 }
 
 tasks.register("trainMacApp") {

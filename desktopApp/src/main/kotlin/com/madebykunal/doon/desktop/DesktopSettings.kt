@@ -128,7 +128,7 @@ private fun General() {
     }
     Label("Reminders")
     Txt(
-        "Reminders and countdown alerts show as macOS notifications while Doon is open.",
+        "Reminders and countdown alerts show as ${if (isMac) "macOS" else "Windows"} notifications while Doon is open.",
         Type.secondary, c.inkMuted, Modifier.padding(horizontal = GUTTER, vertical = Space.s),
     )
 }
@@ -211,7 +211,7 @@ private fun About() {
     val c = colors
     Label("Doon")
     OptionRow("Version", right = { Txt(DESKTOP_VERSION, Type.secondary, c.inkMuted) })
-    OptionRow("Your data", "Everything stays on this Mac unless you log in. Synced data is encrypted with your password first, so only your devices can read it. No tracking, no ads.")
+    OptionRow("Your data", "Everything stays on this ${if (isMac) "Mac" else "PC"} unless you log in. Synced data is encrypted with your password first, so only your devices can read it. No tracking, no ads.")
     OptionRow("Show data folder", right = { Icon(Ic.ChevronRight, c.inkMuted, 20.dp) }) {
         runCatching { java.awt.Desktop.getDesktop().open(Db.dataDir()) }
     }

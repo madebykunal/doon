@@ -10,7 +10,7 @@ Works fully offline. An optional account (email and password) syncs your devices
 | -------- | ------------- | ----------------------------------- |
 | Android  | `androidApp/` | Released, with home-screen widgets  |
 | macOS    | `desktopApp/` | Released                            |
-| Windows  | `desktopApp/` | Planned (same desktop app, `.exe`)  |
+| Windows  | `desktopApp/` | Beta (same desktop app, `.exe`)     |
 | iOS      | `iosApp/`     | Planned                             |
 
 ## Project layout
@@ -41,10 +41,11 @@ Requires JDK 21. The Android build also needs the Android SDK (set `sdk.dir` in 
 ./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug   # tests and lint
 ./gradlew :desktopApp:compileKotlin                             # check the shared code on desktop
 ./gradlew :androidApp:assembleRelease   # androidApp/build/outputs/apk/release/doon-v<version>.apk
-./gradlew :desktopApp:macRelease        # desktopApp/build/release/Doon-<version>.dmg (needs jpackage)
+./gradlew :desktopApp:macRelease        # desktopApp/build/release/Doon-<version>.dmg (on a Mac, needs jpackage)
+./gradlew :desktopApp:windowsRelease    # desktopApp/build/release/Doon-<version>.exe (on Windows, needs WiX Toolset 3)
 ```
 
-The version for every platform is set once in `gradle.properties`.
+The version for every platform is set once in `gradle.properties`. Installers can only be built on their own OS; the Windows installer is built by the **Windows app** GitHub Actions workflow (run it by hand, or push a `v*` tag).
 
 Release signing for Android reads an optional, git-ignored `keystore.properties`; without it, release builds use the debug key.
 
