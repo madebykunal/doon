@@ -1,4 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -154,9 +155,8 @@ tasks.register("macRelease") {
 
 tasks.register<Copy>("windowsRelease") {
     description = "Builds desktopApp/build/release/Doon-<version>.exe, a per-user installer that needs no administrator rights."
-    dependsOn("packageReleaseExe")
     val name = "Doon-$doonVersion.exe"
-    from(layout.buildDirectory.dir("compose/binaries/main-release/exe")) {
+    from(tasks.named<AbstractJPackageTask>("packageReleaseExe").flatMap { it.destinationDir }) {
         include("*.exe")
         rename { name }
     }
