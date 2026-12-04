@@ -155,9 +155,10 @@ tasks.register("macRelease") {
 tasks.register<Copy>("windowsRelease") {
     description = "Builds desktopApp/build/release/Doon-<version>.exe, a per-user installer that needs no administrator rights."
     dependsOn("packageReleaseExe")
+    val name = "Doon-$doonVersion.exe"
     from(layout.buildDirectory.dir("compose/binaries/main-release/exe")) {
         include("*.exe")
-        rename { "Doon-$doonVersion.exe" }
+        rename { name }
     }
     into(layout.buildDirectory.dir("release"))
 }
