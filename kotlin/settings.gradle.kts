@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Doon"
 include(":androidApp")
-include(":desktopApp")
+include(":windowsApp")

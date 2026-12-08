@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -72,14 +73,24 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
+val assets: File = rootDir.resolve("../assets").normalize()
+
+val desktopResources = tasks.register<Sync>("desktopResources") {
+    from(assets.resolve("fonts")) { into("font") }
+    from(assets.resolve("icons/doon-icon.png"))
+    into(layout.buildDirectory.dir("generated/desktopResources"))
+}
+
 sourceSets {
     main {
         kotlin.srcDir("../shared/src/main/kotlin")
-        resources.srcDir("../shared/src/main/res")
+        resources.srcDir(desktopResources)
     }
 }
 
-val doonVersion = providers.gradleProperty("doon.version").get()
+val doonVersion = Properties().apply {
+    load(providers.fileContents(rootProject.layout.projectDirectory.file("../version.properties")).asText.get().reader())
+}.getProperty("doon.version")
 
 compose.desktop {
     application {
@@ -97,7 +108,7 @@ compose.desktop {
                 bundleID = "com.madebykunal.doon"
                 dockName = "Doon"
                 appCategory = "public.app-category.productivity"
-                iconFile.set(project.file("icons/Doon.icns"))
+                iconFile.set(assets.resolve("icons/Doon.icns"))
             }
             windows {
                 packageVersion = doonVersion
@@ -107,7 +118,7 @@ compose.desktop {
                 dirChooser = true
                 perUserInstall = true
                 upgradeUuid = "6f3a2c1e-8d4b-4c2a-9a51-3d7e0b9c4f12"
-                iconFile.set(project.file("icons/Doon.ico"))
+                iconFile.set(assets.resolve("icons/Doon.ico"))
             }
         }
         buildTypes.release.proguard {
@@ -121,12 +132,12 @@ compose.desktop {
 }
 
 tasks.register("macRelease") {
-    description = "Builds desktopApp/build/release/Doon-<version>.dmg with Doon's icon on the volume and the file."
+    description = "Builds windowsApp/build/release/Doon-<version>.dmg with Doon's icon on the volume and the file."
     dependsOn("packageReleaseDmg")
-    val version = providers.gradleProperty("doon.version").get()
+    val version = doonVersion
     val built = layout.buildDirectory.dir("compose/binaries/main-release/dmg")
     val out = layout.buildDirectory.file("release/Doon-$version.dmg")
-    val icon = project.file("icons/Doon.icns")
+    val icon = assets.resolve("icons/Doon.icns")
     val work = layout.buildDirectory.dir("tmp/dmg")
     doLast {
         fun sh(vararg cmd: String) = check(ProcessBuilder(*cmd).inheritIO().start().waitFor() == 0) { cmd.joinToString(" ") }
@@ -154,7 +165,7 @@ tasks.register("macRelease") {
 }
 
 tasks.register<Copy>("windowsRelease") {
-    description = "Builds desktopApp/build/release/Doon-<version>.exe, a per-user installer that needs no administrator rights."
+    description = "Builds windowsApp/build/release/Doon-<version>.exe, a per-user installer that needs no administrator rights."
     val name = "Doon-$doonVersion.exe"
     from(tasks.named<AbstractJPackageTask>("packageReleaseExe").flatMap { it.destinationDir }) {
         include("*.exe")

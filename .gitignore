@@ -29,3 +29,8 @@ keystore.properties
 # OS files
 .DS_Store
 Thumbs.db
+
+# Swift
+.build/
+.swiftpm/
+*.xcodeproj/project.xcworkspace/

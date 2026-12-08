@@ -17,6 +17,8 @@ jobs:
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@v5
+        with:
+          build-root-directory: kotlin
 
       - name: Install WiX Toolset 3
         shell: pwsh
@@ -28,10 +30,11 @@ jobs:
           if ($wix) { Add-Content $env:GITHUB_PATH (Join-Path $wix.FullName "bin") }
 
       - name: Build installer
-        run: ./gradlew.bat :desktopApp:windowsRelease --no-daemon
+        working-directory: kotlin
+        run: ./gradlew.bat :windowsApp:windowsRelease --no-daemon
 
       - uses: actions/upload-artifact@v5
         with:
           name: Doon-windows
-          path: desktopApp/build/release/*.exe
+          path: kotlin/windowsApp/build/release/*.exe
           if-no-files-found: error

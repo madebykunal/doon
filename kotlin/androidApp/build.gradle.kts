@@ -1,8 +1,13 @@
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val versions = Properties().apply {
+    load(providers.fileContents(rootProject.layout.projectDirectory.file("../version.properties")).asText.get().reader())
 }
 
 val keystoreFile = rootProject.file("keystore.properties")
@@ -26,8 +31,8 @@ android {
         applicationId = "com.madebykunal.doon"
         minSdk = 26
         targetSdk = 37
-        versionCode = providers.gradleProperty("doon.versionCode").get().toInt()
-        versionName = providers.gradleProperty("doon.version").get()
+        versionCode = versions.getProperty("doon.versionCode").toInt()
+        versionName = versions.getProperty("doon.version")
     }
 
     signingConfigs {
@@ -58,7 +63,6 @@ android {
     sourceSets {
         getByName("main") {
             kotlin.directories += "../shared/src/main/kotlin"
-            res.directories += "../shared/src/main/res"
         }
         getByName("test") {
             kotlin.directories += "../shared/src/test/kotlin"
@@ -83,6 +87,29 @@ android {
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
+    }
+}
+
+abstract class FontResources : DefaultTask() {
+    @get:InputDirectory abstract val fonts: DirectoryProperty
+    @get:OutputDirectory abstract val output: DirectoryProperty
+    @get:Inject abstract val fs: FileSystemOperations
+
+    @TaskAction
+    fun copy() {
+        fs.sync {
+            from(fonts)
+            into(output.dir("font"))
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val fonts = tasks.register<FontResources>("${variant.name}FontResources") {
+            fonts.set(rootProject.layout.projectDirectory.dir("../assets/fonts"))
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(fonts, FontResources::output)
     }
 }
 
