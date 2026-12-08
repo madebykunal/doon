@@ -25,11 +25,12 @@ kotlin/                  Kotlin apps for Android and Windows (one Gradle build)
   androidApp/            Android: start-up, database, reminders, widgets, settings
   windowsApp/            Windows desktop app (also still builds the older Kotlin Mac app)
 assets/                  fonts and app icons used by every app
+contract/                expected outputs of the shared logic; both the Kotlin and Swift tests must reproduce them
 licenses/                font licences
 version.properties       one version number for every app
 ```
 
-Each language keeps its own code; the apps stay compatible through the same database layout and the same encrypted sync format.
+Each language keeps its own code; the apps stay compatible through the same database layout and the same encrypted sync format. `contract/compat.tsv` is written by the Kotlin tests (`DOON_WRITE_CONTRACT=1`) and checked by both, so the two codebases can't drift apart.
 
 ## Build
 

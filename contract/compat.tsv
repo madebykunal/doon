@@ -1,0 +1,706 @@
+fi	-	-	a0
+fi	a0	-	a1
+fi	a0	a1	a0V
+fi	a0	a0V	a0G
+fi	a0V	a1	a0l
+fi	a1	-	a2
+fi	-	a0	Zz
+fi	Zz	a0	ZzV
+fi	a0V	a0l	a0d
+fi	a0l	a1	a0t
+fi	a0t	a1	a0x
+fi	Zz	ZzV	ZzG
+fi	a0V	a0d	a0Z
+fi	Zz	ZzG	Zz8
+fi	ZzG	ZzV	ZzO
+fi	a0Z	a0d	a0b
+fi	a0G	a0V	a0O
+fi	ZzV	a0	Zzl
+fi	a0	a0G	a08
+fi	Zz	Zz8	Zz4
+fi	Zzl	a0	Zzt
+fi	a0x	a1	a0z
+fi	a08	a0G	a0C
+fi	Zz	Zz4	Zz2
+fi	a0	a08	a04
+fi	ZzV	Zzl	Zzd
+fi	a0b	a0d	a0c
+fi	a08	a0C	a0A
+fi	-	Zz	Zy
+fi	a0t	a0x	a0v
+fi	-	Zy	Zx
+fi	a0l	a0t	a0p
+fi	a0v	a0x	a0w
+fi	a08	a0A	a09
+fi	a0V	a0Z	a0X
+fi	a0z	a1	a0zV
+fi	a0O	a0V	a0S
+fi	a0d	a0l	a0h
+fi	a0zV	a1	a0zl
+fi	ZzV	Zzd	ZzZ
+fi	a0b	a0c	a0bV
+fi	ZzV	ZzZ	ZzX
+fi	ZzG	ZzO	ZzK
+fi	a0C	a0G	a0E
+fi	a0d	a0h	a0f
+fi	a0X	a0Z	a0Y
+fi	ZzX	ZzZ	ZzY
+fi	a0w	a0x	a0wV
+fi	ZzZ	Zzd	Zzb
+fi	a0S	a0V	a0U
+fi	a0O	a0S	a0Q
+fi	a09	a0A	a09V
+fi	Zz2	Zz4	Zz3
+fi	Zz3	Zz4	Zz3V
+fi	a0h	a0l	a0j
+fi	a0wV	a0x	a0wl
+fi	a0O	a0Q	a0P
+fi	a04	a08	a06
+fi	a0U	a0V	a0UV
+fi	Zzd	Zzl	Zzh
+fi	a0c	a0d	a0cV
+fi	a0O	a0P	a0OV
+fi	a0t	a0v	a0u
+fi	a0wl	a0x	a0wt
+fi	a0S	a0U	a0T
+fi	a0wV	a0wl	a0wd
+fi	a0U	a0UV	a0UG
+fi	ZzG	ZzK	ZzI
+fi	a0x	a0z	a0y
+fi	a09V	a0A	a09l
+fi	a09l	a0A	a09t
+fi	Zzb	Zzd	Zzc
+fi	a0X	a0Y	a0XV
+fi	Zx	Zy	ZxV
+fi	a0S	a0T	a0SV
+fi	a0x	a0y	a0xV
+fi	a09l	a09t	a09p
+fi	ZzO	ZzV	ZzS
+fi	a0zl	a1	a0zt
+fi	a0d	a0f	a0e
+fi	a0O	a0OV	a0OG
+fi	a0T	a0U	a0TV
+fi	a09l	a09p	a09n
+fi	Zx	ZxV	ZxG
+fi	a0u	a0v	a0uV
+fi	ZzX	ZzY	ZzXV
+fi	a0f	a0h	a0g
+fi	Zzl	Zzt	Zzp
+fi	a08	a09	a08V
+fi	Zz	Zz2	Zz1
+fi	ZzK	ZzO	ZzM
+fi	a0wl	a0wt	a0wp
+fi	a08V	a09	a08l
+fi	a0U	a0UG	a0U8
+fi	a09p	a09t	a09r
+fi	a0y	a0z	a0yV
+fi	a0y	a0yV	a0yG
+fi	a0wp	a0wt	a0wr
+fi	Zzp	Zzt	Zzr
+fi	a0p	a0t	a0r
+fi	a0wt	a0x	a0wx
+fi	a09p	a09r	a09q
+fi	a0yV	a0z	a0yl
+fi	a0yl	a0z	a0yt
+fi	a0UG	a0UV	a0UO
+fi	a09l	a09n	a09m
+fi	a0bV	a0c	a0bl
+fi	a0p	a0r	a0q
+fi	a0E	a0G	a0F
+fi	Zz	Zz1	Zz0V
+fi	a0XV	a0Y	a0Xl
+fi	a0S	a0SV	a0SG
+fi	a0C	a0E	a0D
+fi	a09p	a09q	a09pV
+fi	a0bV	a0bl	a0bd
+fi	a0q	a0r	a0qV
+fi	Zx	ZxG	Zx8
+fi	a0y	a0yG	a0y8
+fi	a06	a08	a07
+fi	ZzM	ZzO	ZzN
+fi	a2	-	a3
+fi	a09pV	a09q	a09pl
+fi	a0V	a0X	a0W
+fi	a0P	a0Q	a0PV
+fi	a0zV	a0zl	a0zd
+fi	a0XV	a0Xl	a0Xd
+fi	Zx	Zx8	Zx4
+fi	a0F	a0G	a0FV
+fi	ZzN	ZzO	ZzNV
+fi	a0SV	a0T	a0Sl
+fi	Zz1	Zz2	Zz1V
+fi	a0wV	a0wd	a0wZ
+fi	Zzb	Zzc	ZzbV
+fi	a0yV	a0yl	a0yd
+fi	Zzp	Zzr	Zzq
+fi	a0y	a0y8	a0y4
+fi	Zz3V	Zz4	Zz3l
+fi	a0zl	a0zt	a0zp
+fi	a09pV	a09pl	a09pd
+fi	a09l	a09m	a09lV
+fi	a0V	a0W	a0VV
+fi	a0x	a0xV	a0xG
+fi	ZzS	ZzV	ZzU
+fi	a09pl	a09q	a09pt
+fi	a3	-	a4
+fi	ZxV	Zy	Zxl
+fi	ZzX	ZzXV	ZzXG
+fi	a0b	a0bV	a0bG
+fi	ZzU	ZzV	ZzUV
+fi	a09m	a09n	a09mV
+fi	a0F	a0FV	a0FG
+fi	Zzq	Zzr	ZzqV
+fi	Zzl	Zzp	Zzn
+fi	a09n	a09p	a09o
+fi	a0zV	a0zd	a0zZ
+fi	a0O	a0OG	a0O8
+fi	ZzUV	ZzV	ZzUl
+fi	ZzNV	ZzO	ZzNl
+fi	a0Q	a0S	a0R
+fi	a09l	a09lV	a09lG
+fi	a07	a08	a07V
+fi	a09lG	a09lV	a09lO
+fi	ZzZ	Zzb	Zza
+fi	a0D	a0E	a0DV
+fi	ZzY	ZzZ	ZzYV
+fi	a0wZ	a0wd	a0wb
+fi	a0uV	a0v	a0ul
+fi	a0e	a0f	a0eV
+fi	a0VV	a0W	a0Vl
+fi	Zx8	ZxG	ZxC
+fi	Zxl	Zy	Zxt
+fi	a0z	a0zV	a0zG
+fi	ZzI	ZzK	ZzJ
+fi	ZzV	ZzX	ZzW
+fi	Zz3V	Zz3l	Zz3d
+fi	a09p	a09pV	a09pG
+fi	Zz3l	Zz4	Zz3t
+fi	Zz3d	Zz3l	Zz3h
+fi	Zzq	ZzqV	ZzqG
+fi	a0Y	a0Z	a0YV
+fi	a0zp	a0zt	a0zr
+fi	a0X	a0XV	a0XG
+fi	ZzqG	ZzqV	ZzqO
+fi	Zzh	Zzl	Zzj
+fi	a0U	a0U8	a0U4
+fi	a0t	a0u	a0tV
+fi	ZxV	Zxl	Zxd
+fi	a0V	a0VV	a0VG
+fi	ZzV	ZzW	ZzVV
+fi	a0D	a0DV	a0DG
+fi	a0TV	a0U	a0Tl
+fi	ZzqG	ZzqO	ZzqK
+fi	a07	a07V	a07G
+fi	a0T	a0TV	a0TG
+fi	a0wr	a0wt	a0ws
+fi	a0xG	a0xV	a0xO
+fi	a08	a08V	a08G
+fi	ZzUV	ZzUl	ZzUd
+fi	a08l	a09	a08t
+fi	Zx	Zx4	Zx2
+fi	ZzZ	Zza	ZzZV
+fi	Zzn	Zzp	Zzo
+fi	Zza	Zzb	ZzaV
+fi	Zzl	Zzn	Zzm
+fi	Zz2	Zz3	Zz2V
+fi	a0XV	a0Xd	a0XZ
+fi	ZzUd	ZzUl	ZzUh
+fi	Zzh	Zzj	Zzi
+fi	a0d	a0e	a0dV
+fi	a0c	a0cV	a0cG
+fi	Zzr	Zzt	Zzs
+fi	Zzm	Zzn	ZzmV
+fi	a0u	a0uV	a0uG
+fi	a0wr	a0ws	a0wrV
+fi	a0wr	a0wrV	a0wrG
+fi	a0v	a0w	a0vV
+fi	a0yG	a0yV	a0yO
+fi	Zz3h	Zz3l	Zz3j
+fi	Zzj	Zzl	Zzk
+fi	a0DG	a0DV	a0DO
+fi	a0zt	a1	a0zx
+fi	a0F	a0FG	a0F8
+fi	ZzUh	ZzUl	ZzUj
+fi	Zz4	Zz8	Zz6
+fi	a0e	a0eV	a0eG
+fi	a0TG	a0TV	a0TO
+fi	a0bl	a0c	a0bt
+fi	Zzp	Zzq	ZzpV
+fi	Zxt	Zy	Zxx
+fi	a0DV	a0E	a0Dl
+fi	a0UG	a0UO	a0UK
+fi	ZzqG	ZzqK	ZzqI
+fi	a0OG	a0OV	a0OO
+fi	a0TO	a0TV	a0TS
+fi	a0Y	a0YV	a0YG
+fi	a0zZ	a0zd	a0zb
+fi	a0XV	a0XZ	a0XX
+fi	a0u	a0uG	a0u8
+fi	a0zV	a0zZ	a0zX
+fi	a0y8	a0yG	a0yC
+fi	a0E	a0F	a0EV
+fi	a09r	a09t	a09s
+fi	Zz2V	Zz3	Zz2l
+fi	a0TG	a0TO	a0TK
+fi	a09p	a09pG	a09p8
+fi	a0uV	a0ul	a0ud
+fi	a0OO	a0OV	a0OS
+fi	ZzX	ZzXG	ZzX8
+fi	a08t	a09	a08x
+fi	a0qV	a0r	a0ql
+fi	a0UG	a0UK	a0UI
+fi	Zzj	Zzk	ZzjV
+fi	a0U4	a0U8	a0U6
+fi	ZzUh	ZzUj	ZzUi
+fi	Zzo	Zzp	ZzoV
+fi	ZzZV	Zza	ZzZl
+fi	a09m	a09mV	a09mG
+fi	a0T	a0TG	a0T8
+fi	a0cG	a0cV	a0cO
+fi	a0Vl	a0W	a0Vt
+fi	-	Zx	Zw
+fi	a0Sl	a0T	a0St
+fi	a4	-	a5
+fi	a0R	a0S	a0RV
+fi	a0	a04	a02
+fi	a0x	a0xG	a0x8
+fi	a09mG	a09mV	a09mO
+fi	a0y	a0y4	a0y2
+fi	a0C	a0D	a0CV
+fi	a0yl	a0yt	a0yp
+fi	ZzUh	ZzUi	ZzUhV
+fi	Zxd	Zxl	Zxh
+fi	a06	a07	a06V
+fi	a0z	a0zG	a0z8
+fi	a0TK	a0TO	a0TM
+fi	a0CV	a0D	a0Cl
+fi	ZzoV	Zzp	Zzol
+fi	a08t	a08x	a08v
+fi	a0cO	a0cV	a0cS
+fi	a0Tl	a0U	a0Tt
+fi	a0yO	a0yV	a0yS
+fi	Zw	Zx	ZwV
+fi	a0yC	a0yG	a0yE
+fi	a0Vt	a0W	a0Vx
+fi	a0T8	a0TG	a0TC
+fi	a0zt	a0zx	a0zv
+fi	a2	a3	a2V
+fi	a0x	a0x8	a0x4
+fi	Zx8	ZxC	ZxA
+fi	a0yt	a0z	a0yx
+fi	Zzj	ZzjV	ZzjG
+fi	a0yS	a0yV	a0yU
+fi	Zz3j	Zz3l	Zz3k
+fi	Zz2	Zz2V	Zz2G
+fi	a0wrV	a0ws	a0wrl
+fi	a0OO	a0OS	a0OQ
+fi	ZzqG	ZzqI	ZzqH
+fi	a0wV	a0wZ	a0wX
+fi	a0wV	a0wX	a0wW
+fi	a09s	a09t	a09sV
+fi	ZzqO	ZzqV	ZzqS
+fi	a5	-	a6
+fi	a0W	a0X	a0WV
+fi	Zz3	Zz3V	Zz3G
+fi	a0cO	a0cS	a0cQ
+fi	a0yC	a0yE	a0yD
+fi	Zzn	Zzo	ZznV
+fi	a0yt	a0yx	a0yv
+fi	Zz3V	Zz3d	Zz3Z
+fi	Zzo	ZzoV	ZzoG
+fi	a0X	a0XG	a0X8
+fi	Zw	ZwV	ZwG
+fi	Zz2V	Zz2l	Zz2d
+fi	a0yO	a0yS	a0yQ
+fi	a0Xd	a0Xl	a0Xh
+fi	a0R	a0RV	a0RG
+fi	Zxx	Zy	Zxz
+fi	Zx8	ZxA	Zx9
+fi	ZxA	ZxC	ZxB
+fi	ZzUhV	ZzUi	ZzUhl
+fi	a0yC	a0yD	a0yCV
+fi	a0cV	a0d	a0cl
+fi	Zzq	ZzqG	Zzq8
+fi	a0WV	a0X	a0Wl
+fi	ZzjV	Zzk	Zzjl
+fi	a0wZ	a0wb	a0wa
+fi	Zxd	Zxh	Zxf
+fi	a09q	a09r	a09qV
+fi	a0T	a0T8	a0T4
+fi	a0WV	a0Wl	a0Wd
+fi	a0bG	a0bV	a0bO
+fi	a09pV	a09pd	a09pZ
+fi	ZxG	ZxV	ZxO
+fi	a1	a2	a1V
+fi	ZzUV	ZzUd	ZzUZ
+fi	a0wr	a0wrG	a0wr8
+fi	a09pG	a09pV	a09pO
+fi	a0bd	a0bl	a0bh
+fi	a08l	a08t	a08p
+fi	Zzj	ZzjG	Zzj8
+fi	Zzjl	Zzk	Zzjt
+fi	a0F	a0F8	a0F4
+fi	a0Tl	a0Tt	a0Tp
+fi	a07G	a07V	a07O
+fi	a0UG	a0UI	a0UH
+fi	Zz3G	Zz3V	Zz3O
+fi	a09	a09V	a09G
+fi	a0xV	a0y	a0xl
+fi	a0Wd	a0Wl	a0Wh
+fi	a0t	a0tV	a0tG
+fi	a0Xh	a0Xl	a0Xj
+fi	a09pl	a09pt	a09pp
+fi	a0YV	a0Z	a0Yl
+fi	a07O	a07V	a07S
+fi	a09r	a09s	a09rV
+fi	Zz2V	Zz2d	Zz2Z
+fi	a0OS	a0OV	a0OU
+fi	a09qV	a09r	a09ql
+fi	a0u	a0u8	a0u4
+fi	a0V	a0VG	a0V8
+fi	a0TO	a0TS	a0TQ
+fi	a0x8	a0xG	a0xC
+fi	a0bh	a0bl	a0bj
+fi	Zw	ZwG	Zw8
+fi	Zw	Zw8	Zw4
+fi	a09V	a09l	a09d
+fi	a0yE	a0yG	a0yF
+fi	a0SG	a0SV	a0SO
+fi	a0U8	a0UG	a0UC
+fi	a0f	a0g	a0fV
+fi	a0DO	a0DV	a0DS
+fi	a0U	a0U4	a0U2
+fi	a0T	a0T4	a0T2
+fi	a08v	a08x	a08w
+fi	a0bd	a0bh	a0bf
+fi	Zxd	Zxf	Zxe
+fi	a0DS	a0DV	a0DU
+fi	a0uG	a0uV	a0uO
+fi	Zw	Zw4	Zw2
+fi	a07S	a07V	a07U
+fi	Zzc	Zzd	ZzcV
+fi	a0UH	a0UI	a0UHV
+fi	Zzn	ZznV	ZznG
+fi	a0Dl	a0E	a0Dt
+fi	ZzUhV	ZzUhl	ZzUhd
+fi	a0SV	a0Sl	a0Sd
+fi	a0f	a0fV	a0fG
+fi	a0RV	a0S	a0Rl
+fi	ZzG	ZzI	ZzH
+fi	a09rV	a09s	a09rl
+fi	a09mG	a09mO	a09mK
+fi	a0yS	a0yU	a0yT
+fi	a0TS	a0TV	a0TU
+fi	Zzp	ZzpV	ZzpG
+fi	a2V	a3	a2l
+fi	a0St	a0T	a0Sx
+fi	-	Zw	Zv
+fi	a0w	a0wV	a0wG
+fi	ZzH	ZzI	ZzHV
+fi	Zx2	Zx4	Zx3
+fin	-	-	a0,a1,a2,a3,a4
+fin	a0	a1	a08,a0G,a0O,a0V,a0d,a0l,a0t
+fin	-	a0	Zw,Zx,Zy,Zz
+date	2024-02-28	2024-02-29	2023-01-24	2024-03-28	2023-01-28	3	2024-02-26	2024-02-25	19781	1519
+fmt	2024-02-28	EEE d MMM	Wed 28 Feb
+fmt	2024-02-28	EEE	Wed
+fmt	2024-02-28	EEE, d MMM	Wed, 28 Feb
+fmt	2024-02-28	EEEE d MMMM	Wednesday 28 February
+fmt	2024-02-28	EEEE, d MMMM	Wednesday, 28 February
+fmt	2024-02-28	EEEEE	W
+fmt	2024-02-28	MMMM yyyy	February 2024
+fmt	2024-02-28	dd/MM	28/02
+fmt	2024-02-28	d MMM yyyy	28 Feb 2024
+date	2024-02-29	2024-03-01	2023-01-25	2024-03-29	2023-01-29	4	2024-02-26	2024-02-25	19782	1520
+fmt	2024-02-29	EEE d MMM	Thu 29 Feb
+fmt	2024-02-29	EEE	Thu
+fmt	2024-02-29	EEE, d MMM	Thu, 29 Feb
+fmt	2024-02-29	EEEE d MMMM	Thursday 29 February
+fmt	2024-02-29	EEEE, d MMMM	Thursday, 29 February
+fmt	2024-02-29	EEEEE	T
+fmt	2024-02-29	MMMM yyyy	February 2024
+fmt	2024-02-29	dd/MM	29/02
+fmt	2024-02-29	d MMM yyyy	29 Feb 2024
+date	2023-12-31	2024-01-01	2022-11-26	2024-01-31	2022-11-30	0	2023-12-25	2023-12-31	19722	1460
+fmt	2023-12-31	EEE d MMM	Sun 31 Dec
+fmt	2023-12-31	EEE	Sun
+fmt	2023-12-31	EEE, d MMM	Sun, 31 Dec
+fmt	2023-12-31	EEEE d MMMM	Sunday 31 December
+fmt	2023-12-31	EEEE, d MMMM	Sunday, 31 December
+fmt	2023-12-31	EEEEE	S
+fmt	2023-12-31	MMMM yyyy	December 2023
+fmt	2023-12-31	dd/MM	31/12
+fmt	2023-12-31	d MMM yyyy	31 Dec 2023
+date	2026-01-31	2026-02-01	2024-12-27	2026-02-28	2024-12-31	6	2026-01-26	2026-01-25	20484	2222
+fmt	2026-01-31	EEE d MMM	Sat 31 Jan
+fmt	2026-01-31	EEE	Sat
+fmt	2026-01-31	EEE, d MMM	Sat, 31 Jan
+fmt	2026-01-31	EEEE d MMMM	Saturday 31 January
+fmt	2026-01-31	EEEE, d MMMM	Saturday, 31 January
+fmt	2026-01-31	EEEEE	S
+fmt	2026-01-31	MMMM yyyy	January 2026
+fmt	2026-01-31	dd/MM	31/01
+fmt	2026-01-31	d MMM yyyy	31 Jan 2026
+date	2026-11-21	2026-11-22	2025-10-17	2026-12-21	2025-10-21	6	2026-11-16	2026-11-15	20778	2516
+fmt	2026-11-21	EEE d MMM	Sat 21 Nov
+fmt	2026-11-21	EEE	Sat
+fmt	2026-11-21	EEE, d MMM	Sat, 21 Nov
+fmt	2026-11-21	EEEE d MMMM	Saturday 21 November
+fmt	2026-11-21	EEEE, d MMMM	Saturday, 21 November
+fmt	2026-11-21	EEEEE	S
+fmt	2026-11-21	MMMM yyyy	November 2026
+fmt	2026-11-21	dd/MM	21/11
+fmt	2026-11-21	d MMM yyyy	21 Nov 2026
+date	2027-03-01	2027-03-02	2026-01-25	2027-04-01	2026-02-01	1	2027-03-01	2027-02-28	20878	2616
+fmt	2027-03-01	EEE d MMM	Mon 1 Mar
+fmt	2027-03-01	EEE	Mon
+fmt	2027-03-01	EEE, d MMM	Mon, 1 Mar
+fmt	2027-03-01	EEEE d MMMM	Monday 1 March
+fmt	2027-03-01	EEEE, d MMMM	Monday, 1 March
+fmt	2027-03-01	EEEEE	M
+fmt	2027-03-01	MMMM yyyy	March 2027
+fmt	2027-03-01	dd/MM	01/03
+fmt	2027-03-01	d MMM yyyy	1 Mar 2027
+date	2000-02-29	2000-03-01	1999-01-25	2000-03-29	1999-01-29	2	2000-02-28	2000-02-27	11016	-7246
+fmt	2000-02-29	EEE d MMM	Tue 29 Feb
+fmt	2000-02-29	EEE	Tue
+fmt	2000-02-29	EEE, d MMM	Tue, 29 Feb
+fmt	2000-02-29	EEEE d MMMM	Tuesday 29 February
+fmt	2000-02-29	EEEE, d MMMM	Tuesday, 29 February
+fmt	2000-02-29	EEEEE	T
+fmt	2000-02-29	MMMM yyyy	February 2000
+fmt	2000-02-29	dd/MM	29/02
+fmt	2000-02-29	d MMM yyyy	29 Feb 2000
+date	1999-12-31	2000-01-01	1998-11-26	2000-01-31	1998-11-30	5	1999-12-27	1999-12-26	10956	-7306
+fmt	1999-12-31	EEE d MMM	Fri 31 Dec
+fmt	1999-12-31	EEE	Fri
+fmt	1999-12-31	EEE, d MMM	Fri, 31 Dec
+fmt	1999-12-31	EEEE d MMMM	Friday 31 December
+fmt	1999-12-31	EEEE, d MMMM	Friday, 31 December
+fmt	1999-12-31	EEEEE	F
+fmt	1999-12-31	MMMM yyyy	December 1999
+fmt	1999-12-31	dd/MM	31/12
+fmt	1999-12-31	d MMM yyyy	31 Dec 1999
+smart	2026-11-21	every friday meet with Aryan	meet with Aryan	-	-	weekly,1,5,-	0-12	Weekly on Fri
+smart	2026-11-21	on fri call mum	call mum	2026-11-27	-	-	0-6	Fri 27 Nov
+smart	2026-11-21	next monday dentist	dentist	2026-11-23	-	-	0-11	Mon 23 Nov
+smart	2026-11-21	Call Aryan at 5pm tomorrow	Call Aryan	2026-11-22	17:00	-	11-17,18-26	Tomorrow · 17:00
+smart	2026-11-21	tomorrow 9:30 standup	standup	2026-11-22	09:30	-	0-8,9-13	Tomorrow · 09:30
+smart	2026-11-21	Gifts on 25 dec	Gifts	2026-12-25	-	-	6-15	Fri 25 Dec
+smart	2026-11-21	Pay rent jan 3	Pay rent	2027-01-03	-	-	9-14	Sun 3 Jan 2027
+smart	2026-11-21	Book 5/12	Book	2026-12-05	-	-	5-9	Sat 5 Dec
+smart	2026-11-21	Taxes in 11 days	Taxes	2026-12-02	-	-	6-16	Wed 2 Dec
+smart	2026-11-21	Read tonight	Read	2026-11-21	20:00	-	5-12	Today · 20:00
+smart	2026-11-21	I sat on the sun deck	I sat on the sun deck	-	-	-		
+smart	2026-11-21	Buy milk	Buy milk	-	-	-		
+smart	2026-11-21	Gym every mon and thu at 7am	Gym	-	07:00	weekly,1,1:4,-	4-21,22-28	07:00 · Weekly on Mon and Thu
+smart	2026-11-21	Bins every 2 weeks	Bins	-	-	weekly,2,-,-	5-18	Every other week
+smart	2026-11-21	Rent every 15th	Rent	-	-	monthly,1,-,15	5-15	Monthly on the 15th
+smart	2026-11-21	Water plants every other day	Water plants	-	-	daily,2,-,-	13-28	Every other day
+smart	2026-11-21	Standup every weekday 9:15	Standup	-	09:15	weekly,1,1:2:3:4:5,-	8-21,22-26	09:15 · Every weekday
+smart	2026-11-21	Call mum on sunday evening	Call mum	2026-11-22	18:00	-	9-18,19-26	Tomorrow · 18:00
+smart	2026-11-21	Report by fri 5pm	Report	2026-11-27	17:00	-	7-13,14-17	Fri 27 Nov · 17:00
+smart	2026-11-21	Lunch at 1	Lunch	-	13:00	-	6-10	13:00
+smart	2026-11-21	Flight on the 3rd at 6:45 am	Flight	2026-12-03	06:45	-	7-17,18-28	Thu 3 Dec · 06:45
+smart	2026-11-21	Meet in a week	Meet	2026-11-28	-	-	5-14	Sat 28 Nov
+smart	2026-11-21	Plan party in two months	Plan party	2027-01-21	-	-	11-24	Thu 21 Jan 2027
+smart	2026-11-21	Dentist 12/1/2027	Dentist	2027-01-12	-	-	8-17	Tue 12 Jan 2027
+smart	2026-11-21	Yoga daily in the morning	Yoga	-	09:00	daily,1,-,-	5-10,11-25	09:00 · Daily
+smart	2026-11-21	Review weekly	Review	-	-	weekly,1,-,-	7-13	Weekly
+smart	2026-11-21	Pay bills monthly	Pay bills	-	-	monthly,1,-,-	10-17	Monthly
+smart	2026-11-21	Birthday card on 29 feb	Birthday card on 29 feb	-	-	-		
+smart	2026-11-21	Ship it the day after tomorrow	Ship it	2026-11-23	-	-	8-30	Mon 23 Nov
+smart	2026-11-21	Café ☕ tmrw at noon	Café ☕	2026-11-22	12:00	-	7-11,15-19	Tomorrow · 12:00
+smart	2026-11-21	Each monday water	water	-	-	weekly,1,1,-	0-11	Weekly on Mon
+smart	2026-11-21	Coffee @ 8.30am	Coffee	-	08:30	-	7-15	08:30
+smart	2026-11-21	Run 6.5 km	Run 6.5 km	-	-	-		
+smart	2026-11-21	Movie this saturday night	Movie	2026-11-21	21:00	-	6-19,20-25	Today · 21:00
+smart	2026-11-21	Call - tomorrow	Call	2026-11-22	-	-	7-15	Tomorrow
+smart	2026-11-21	Email Bob, every tuesday and thursday, at 10:00	Email Bob	-	10:00	weekly,1,2:4,-	11-37,39-47	10:00 · Weekly on Tue and Thu
+smart	2026-12-31	every friday meet with Aryan	meet with Aryan	-	-	weekly,1,5,-	0-12	Weekly on Fri
+smart	2026-12-31	on fri call mum	call mum	2027-01-01	-	-	0-6	Tomorrow
+smart	2026-12-31	next monday dentist	dentist	2027-01-04	-	-	0-11	Mon 4 Jan 2027
+smart	2026-12-31	Call Aryan at 5pm tomorrow	Call Aryan	2027-01-01	17:00	-	11-17,18-26	Tomorrow · 17:00
+smart	2026-12-31	tomorrow 9:30 standup	standup	2027-01-01	09:30	-	0-8,9-13	Tomorrow · 09:30
+smart	2026-12-31	Gifts on 25 dec	Gifts	2027-12-25	-	-	6-15	Sat 25 Dec 2027
+smart	2026-12-31	Pay rent jan 3	Pay rent	2027-01-03	-	-	9-14	Sun 3 Jan 2027
+smart	2026-12-31	Book 5/12	Book	2027-12-05	-	-	5-9	Sun 5 Dec 2027
+smart	2026-12-31	Taxes in 11 days	Taxes	2027-01-11	-	-	6-16	Mon 11 Jan 2027
+smart	2026-12-31	Read tonight	Read	2026-12-31	20:00	-	5-12	Today · 20:00
+smart	2026-12-31	I sat on the sun deck	I sat on the sun deck	-	-	-		
+smart	2026-12-31	Buy milk	Buy milk	-	-	-		
+smart	2026-12-31	Gym every mon and thu at 7am	Gym	-	07:00	weekly,1,1:4,-	4-21,22-28	07:00 · Weekly on Mon and Thu
+smart	2026-12-31	Bins every 2 weeks	Bins	-	-	weekly,2,-,-	5-18	Every other week
+smart	2026-12-31	Rent every 15th	Rent	-	-	monthly,1,-,15	5-15	Monthly on the 15th
+smart	2026-12-31	Water plants every other day	Water plants	-	-	daily,2,-,-	13-28	Every other day
+smart	2026-12-31	Standup every weekday 9:15	Standup	-	09:15	weekly,1,1:2:3:4:5,-	8-21,22-26	09:15 · Every weekday
+smart	2026-12-31	Call mum on sunday evening	Call mum	2027-01-03	18:00	-	9-18,19-26	Sun 3 Jan 2027 · 18:00
+smart	2026-12-31	Report by fri 5pm	Report	2027-01-01	17:00	-	7-13,14-17	Tomorrow · 17:00
+smart	2026-12-31	Lunch at 1	Lunch	-	13:00	-	6-10	13:00
+smart	2026-12-31	Flight on the 3rd at 6:45 am	Flight	2027-01-03	06:45	-	7-17,18-28	Sun 3 Jan 2027 · 06:45
+smart	2026-12-31	Meet in a week	Meet	2027-01-07	-	-	5-14	Thu 7 Jan 2027
+smart	2026-12-31	Plan party in two months	Plan party	2027-02-28	-	-	11-24	Sun 28 Feb 2027
+smart	2026-12-31	Dentist 12/1/2027	Dentist	2027-01-12	-	-	8-17	Tue 12 Jan 2027
+smart	2026-12-31	Yoga daily in the morning	Yoga	-	09:00	daily,1,-,-	5-10,11-25	09:00 · Daily
+smart	2026-12-31	Review weekly	Review	-	-	weekly,1,-,-	7-13	Weekly
+smart	2026-12-31	Pay bills monthly	Pay bills	-	-	monthly,1,-,-	10-17	Monthly
+smart	2026-12-31	Birthday card on 29 feb	Birthday card on 29 feb	-	-	-		
+smart	2026-12-31	Ship it the day after tomorrow	Ship it	2027-01-02	-	-	8-30	Sat 2 Jan 2027
+smart	2026-12-31	Café ☕ tmrw at noon	Café ☕	2027-01-01	12:00	-	7-11,15-19	Tomorrow · 12:00
+smart	2026-12-31	Each monday water	water	-	-	weekly,1,1,-	0-11	Weekly on Mon
+smart	2026-12-31	Coffee @ 8.30am	Coffee	-	08:30	-	7-15	08:30
+smart	2026-12-31	Run 6.5 km	Run 6.5 km	-	-	-		
+smart	2026-12-31	Movie this saturday night	Movie	2027-01-02	21:00	-	6-19,20-25	Sat 2 Jan 2027 · 21:00
+smart	2026-12-31	Call - tomorrow	Call	2027-01-01	-	-	7-15	Tomorrow
+smart	2026-12-31	Email Bob, every tuesday and thursday, at 10:00	Email Bob	-	10:00	weekly,1,2:4,-	11-37,39-47	10:00 · Weekly on Tue and Thu
+smart	2027-02-27	every friday meet with Aryan	meet with Aryan	-	-	weekly,1,5,-	0-12	Weekly on Fri
+smart	2027-02-27	on fri call mum	call mum	2027-03-05	-	-	0-6	Fri 5 Mar
+smart	2027-02-27	next monday dentist	dentist	2027-03-01	-	-	0-11	Mon 1 Mar
+smart	2027-02-27	Call Aryan at 5pm tomorrow	Call Aryan	2027-02-28	17:00	-	11-17,18-26	Tomorrow · 17:00
+smart	2027-02-27	tomorrow 9:30 standup	standup	2027-02-28	09:30	-	0-8,9-13	Tomorrow · 09:30
+smart	2027-02-27	Gifts on 25 dec	Gifts	2027-12-25	-	-	6-15	Sat 25 Dec
+smart	2027-02-27	Pay rent jan 3	Pay rent	2028-01-03	-	-	9-14	Mon 3 Jan 2028
+smart	2027-02-27	Book 5/12	Book	2027-12-05	-	-	5-9	Sun 5 Dec
+smart	2027-02-27	Taxes in 11 days	Taxes	2027-03-10	-	-	6-16	Wed 10 Mar
+smart	2027-02-27	Read tonight	Read	2027-02-27	20:00	-	5-12	Today · 20:00
+smart	2027-02-27	I sat on the sun deck	I sat on the sun deck	-	-	-		
+smart	2027-02-27	Buy milk	Buy milk	-	-	-		
+smart	2027-02-27	Gym every mon and thu at 7am	Gym	-	07:00	weekly,1,1:4,-	4-21,22-28	07:00 · Weekly on Mon and Thu
+smart	2027-02-27	Bins every 2 weeks	Bins	-	-	weekly,2,-,-	5-18	Every other week
+smart	2027-02-27	Rent every 15th	Rent	-	-	monthly,1,-,15	5-15	Monthly on the 15th
+smart	2027-02-27	Water plants every other day	Water plants	-	-	daily,2,-,-	13-28	Every other day
+smart	2027-02-27	Standup every weekday 9:15	Standup	-	09:15	weekly,1,1:2:3:4:5,-	8-21,22-26	09:15 · Every weekday
+smart	2027-02-27	Call mum on sunday evening	Call mum	2027-02-28	18:00	-	9-18,19-26	Tomorrow · 18:00
+smart	2027-02-27	Report by fri 5pm	Report	2027-03-05	17:00	-	7-13,14-17	Fri 5 Mar · 17:00
+smart	2027-02-27	Lunch at 1	Lunch	-	13:00	-	6-10	13:00
+smart	2027-02-27	Flight on the 3rd at 6:45 am	Flight	2027-03-03	06:45	-	7-17,18-28	Wed 3 Mar · 06:45
+smart	2027-02-27	Meet in a week	Meet	2027-03-06	-	-	5-14	Sat 6 Mar
+smart	2027-02-27	Plan party in two months	Plan party	2027-04-27	-	-	11-24	Tue 27 Apr
+smart	2027-02-27	Dentist 12/1/2027	Dentist	2027-01-12	-	-	8-17	Tue 12 Jan
+smart	2027-02-27	Yoga daily in the morning	Yoga	-	09:00	daily,1,-,-	5-10,11-25	09:00 · Daily
+smart	2027-02-27	Review weekly	Review	-	-	weekly,1,-,-	7-13	Weekly
+smart	2027-02-27	Pay bills monthly	Pay bills	-	-	monthly,1,-,-	10-17	Monthly
+smart	2027-02-27	Birthday card on 29 feb	Birthday card on 29 feb	-	-	-		
+smart	2027-02-27	Ship it the day after tomorrow	Ship it	2027-03-01	-	-	8-30	Mon 1 Mar
+smart	2027-02-27	Café ☕ tmrw at noon	Café ☕	2027-02-28	12:00	-	7-11,15-19	Tomorrow · 12:00
+smart	2027-02-27	Each monday water	water	-	-	weekly,1,1,-	0-11	Weekly on Mon
+smart	2027-02-27	Coffee @ 8.30am	Coffee	-	08:30	-	7-15	08:30
+smart	2027-02-27	Run 6.5 km	Run 6.5 km	-	-	-		
+smart	2027-02-27	Movie this saturday night	Movie	2027-02-27	21:00	-	6-19,20-25	Today · 21:00
+smart	2027-02-27	Call - tomorrow	Call	2027-02-28	-	-	7-15	Tomorrow
+smart	2027-02-27	Email Bob, every tuesday and thursday, at 10:00	Email Bob	-	10:00	weekly,1,2:4,-	11-37,39-47	10:00 · Weekly on Tue and Thu
+repeat	Gym every mon and thu	Gym	weekly,1,1:4,-	Repeats weekly on Mon and Thu
+repeat	Rent every 15th	Rent	monthly,1,-,15	Repeats monthly on the 15th
+repeat	Bins, every 2 weeks	Bins	weekly,2,-,-	Repeats every other week
+repeat	every day	-	-	-
+repeat	Buy milk	-	-	-
+repeat	Walk every other week	Walk	weekly,2,-,-	Repeats every other week
+repeat	Pay every month on the 1st	Pay	monthly,1,-,1	Repeats monthly on the 1st
+repeat	Clean weekly	Clean	weekly,1,-,-	Repeats weekly
+repeat	Taxes yearly	Taxes	yearly,1,-,-	Repeats yearly
+repeat	Read every weekend	Read	weekly,1,0:6,-	Repeats every weekend
+repeat	Swim every tues, thurs and sat	Swim	weekly,1,2:4:6,-	Repeats weekly on Tue, Thu and Sat
+repeat	Call every 3 days	Call	daily,3,-,-	Repeats every 3 days
+repeat	Plan every year	Plan	yearly,1,-,-	Repeats yearly
+repeat	Odd every 0 days	-	-	-
+repeat	Meet every 32nd	-	-	-
+recur	daily,1,-,-	2026-01-31	Repeats daily	2026-11-01,2026-11-02,2026-11-03,2026-11-04,2026-11-05,2026-11-06,2026-11-07,2026-11-08,2026-11-09,2026-11-10,2026-11-11,2026-11-12,2026-11-13,2026-11-14,2026-11-15,2026-11-16,2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-21,2026-11-22,2026-11-23,2026-11-24,2026-11-25,2026-11-26,2026-11-27,2026-11-28,2026-11-29,2026-11-30,2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-05,2026-12-06,2026-12-07,2026-12-08,2026-12-09,2026-12-10,2026-12-11,2026-12-12,2026-12-13,2026-12-14,2026-12-15,2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10,2027-01-11,2027-01-12,2027-01-13,2027-01-14,2027-01-15,2027-01-16,2027-01-17,2027-01-18,2027-01-19,2027-01-20,2027-01-21,2027-01-22,2027-01-23,2027-01-24,2027-01-25,2027-01-26,2027-01-27,2027-01-28,2027-01-29,2027-01-30,2027-01-31,2027-02-01,2027-02-02,2027-02-03,2027-02-04,2027-02-05,2027-02-06,2027-02-07,2027-02-08,2027-02-09,2027-02-10,2027-02-11,2027-02-12,2027-02-13,2027-02-14,2027-02-15,2027-02-16,2027-02-17,2027-02-18,2027-02-19,2027-02-20,2027-02-21,2027-02-22,2027-02-23,2027-02-24,2027-02-25,2027-02-26,2027-02-27,2027-02-28,2027-03-01,2027-03-02,2027-03-03,2027-03-04,2027-03-05,2027-03-06,2027-03-07,2027-03-08,2027-03-09,2027-03-10,2027-03-11,2027-03-12,2027-03-13,2027-03-14,2027-03-15,2027-03-16,2027-03-17,2027-03-18,2027-03-19,2027-03-20,2027-03-21,2027-03-22,2027-03-23,2027-03-24,2027-03-25,2027-03-26,2027-03-27,2027-03-28,2027-03-29,2027-03-30,2027-03-31
+recur	daily,1,-,-	2024-02-29	Repeats daily	2026-11-01,2026-11-02,2026-11-03,2026-11-04,2026-11-05,2026-11-06,2026-11-07,2026-11-08,2026-11-09,2026-11-10,2026-11-11,2026-11-12,2026-11-13,2026-11-14,2026-11-15,2026-11-16,2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-21,2026-11-22,2026-11-23,2026-11-24,2026-11-25,2026-11-26,2026-11-27,2026-11-28,2026-11-29,2026-11-30,2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-05,2026-12-06,2026-12-07,2026-12-08,2026-12-09,2026-12-10,2026-12-11,2026-12-12,2026-12-13,2026-12-14,2026-12-15,2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10,2027-01-11,2027-01-12,2027-01-13,2027-01-14,2027-01-15,2027-01-16,2027-01-17,2027-01-18,2027-01-19,2027-01-20,2027-01-21,2027-01-22,2027-01-23,2027-01-24,2027-01-25,2027-01-26,2027-01-27,2027-01-28,2027-01-29,2027-01-30,2027-01-31,2027-02-01,2027-02-02,2027-02-03,2027-02-04,2027-02-05,2027-02-06,2027-02-07,2027-02-08,2027-02-09,2027-02-10,2027-02-11,2027-02-12,2027-02-13,2027-02-14,2027-02-15,2027-02-16,2027-02-17,2027-02-18,2027-02-19,2027-02-20,2027-02-21,2027-02-22,2027-02-23,2027-02-24,2027-02-25,2027-02-26,2027-02-27,2027-02-28,2027-03-01,2027-03-02,2027-03-03,2027-03-04,2027-03-05,2027-03-06,2027-03-07,2027-03-08,2027-03-09,2027-03-10,2027-03-11,2027-03-12,2027-03-13,2027-03-14,2027-03-15,2027-03-16,2027-03-17,2027-03-18,2027-03-19,2027-03-20,2027-03-21,2027-03-22,2027-03-23,2027-03-24,2027-03-25,2027-03-26,2027-03-27,2027-03-28,2027-03-29,2027-03-30,2027-03-31
+recur	daily,1,-,-	2026-11-02	Repeats daily	2026-11-02,2026-11-03,2026-11-04,2026-11-05,2026-11-06,2026-11-07,2026-11-08,2026-11-09,2026-11-10,2026-11-11,2026-11-12,2026-11-13,2026-11-14,2026-11-15,2026-11-16,2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-21,2026-11-22,2026-11-23,2026-11-24,2026-11-25,2026-11-26,2026-11-27,2026-11-28,2026-11-29,2026-11-30,2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-05,2026-12-06,2026-12-07,2026-12-08,2026-12-09,2026-12-10,2026-12-11,2026-12-12,2026-12-13,2026-12-14,2026-12-15,2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10,2027-01-11,2027-01-12,2027-01-13,2027-01-14,2027-01-15,2027-01-16,2027-01-17,2027-01-18,2027-01-19,2027-01-20,2027-01-21,2027-01-22,2027-01-23,2027-01-24,2027-01-25,2027-01-26,2027-01-27,2027-01-28,2027-01-29,2027-01-30,2027-01-31,2027-02-01,2027-02-02,2027-02-03,2027-02-04,2027-02-05,2027-02-06,2027-02-07,2027-02-08,2027-02-09,2027-02-10,2027-02-11,2027-02-12,2027-02-13,2027-02-14,2027-02-15,2027-02-16,2027-02-17,2027-02-18,2027-02-19,2027-02-20,2027-02-21,2027-02-22,2027-02-23,2027-02-24,2027-02-25,2027-02-26,2027-02-27,2027-02-28,2027-03-01,2027-03-02,2027-03-03,2027-03-04,2027-03-05,2027-03-06,2027-03-07,2027-03-08,2027-03-09,2027-03-10,2027-03-11,2027-03-12,2027-03-13,2027-03-14,2027-03-15,2027-03-16,2027-03-17,2027-03-18,2027-03-19,2027-03-20,2027-03-21,2027-03-22,2027-03-23,2027-03-24,2027-03-25,2027-03-26,2027-03-27,2027-03-28,2027-03-29,2027-03-30,2027-03-31
+recur	daily,3,-,-	2026-01-31	Repeats every 3 days	2026-11-03,2026-11-06,2026-11-09,2026-11-12,2026-11-15,2026-11-18,2026-11-21,2026-11-24,2026-11-27,2026-11-30,2026-12-03,2026-12-06,2026-12-09,2026-12-12,2026-12-15,2026-12-18,2026-12-21,2026-12-24,2026-12-27,2026-12-30,2027-01-02,2027-01-05,2027-01-08,2027-01-11,2027-01-14,2027-01-17,2027-01-20,2027-01-23,2027-01-26,2027-01-29,2027-02-01,2027-02-04,2027-02-07,2027-02-10,2027-02-13,2027-02-16,2027-02-19,2027-02-22,2027-02-25,2027-02-28,2027-03-03,2027-03-06,2027-03-09,2027-03-12,2027-03-15,2027-03-18,2027-03-21,2027-03-24,2027-03-27,2027-03-30
+recur	daily,3,-,-	2024-02-29	Repeats every 3 days	2026-11-03,2026-11-06,2026-11-09,2026-11-12,2026-11-15,2026-11-18,2026-11-21,2026-11-24,2026-11-27,2026-11-30,2026-12-03,2026-12-06,2026-12-09,2026-12-12,2026-12-15,2026-12-18,2026-12-21,2026-12-24,2026-12-27,2026-12-30,2027-01-02,2027-01-05,2027-01-08,2027-01-11,2027-01-14,2027-01-17,2027-01-20,2027-01-23,2027-01-26,2027-01-29,2027-02-01,2027-02-04,2027-02-07,2027-02-10,2027-02-13,2027-02-16,2027-02-19,2027-02-22,2027-02-25,2027-02-28,2027-03-03,2027-03-06,2027-03-09,2027-03-12,2027-03-15,2027-03-18,2027-03-21,2027-03-24,2027-03-27,2027-03-30
+recur	daily,3,-,-	2026-11-02	Repeats every 3 days	2026-11-02,2026-11-05,2026-11-08,2026-11-11,2026-11-14,2026-11-17,2026-11-20,2026-11-23,2026-11-26,2026-11-29,2026-12-02,2026-12-05,2026-12-08,2026-12-11,2026-12-14,2026-12-17,2026-12-20,2026-12-23,2026-12-26,2026-12-29,2027-01-01,2027-01-04,2027-01-07,2027-01-10,2027-01-13,2027-01-16,2027-01-19,2027-01-22,2027-01-25,2027-01-28,2027-01-31,2027-02-03,2027-02-06,2027-02-09,2027-02-12,2027-02-15,2027-02-18,2027-02-21,2027-02-24,2027-02-27,2027-03-02,2027-03-05,2027-03-08,2027-03-11,2027-03-14,2027-03-17,2027-03-20,2027-03-23,2027-03-26,2027-03-29
+recur	weekly,1,-,-	2026-01-31	Repeats weekly	2026-11-07,2026-11-14,2026-11-21,2026-11-28,2026-12-05,2026-12-12,2026-12-19,2026-12-26,2027-01-02,2027-01-09,2027-01-16,2027-01-23,2027-01-30,2027-02-06,2027-02-13,2027-02-20,2027-02-27,2027-03-06,2027-03-13,2027-03-20,2027-03-27
+recur	weekly,1,-,-	2024-02-29	Repeats weekly	2026-11-05,2026-11-12,2026-11-19,2026-11-26,2026-12-03,2026-12-10,2026-12-17,2026-12-24,2026-12-31,2027-01-07,2027-01-14,2027-01-21,2027-01-28,2027-02-04,2027-02-11,2027-02-18,2027-02-25,2027-03-04,2027-03-11,2027-03-18,2027-03-25
+recur	weekly,1,-,-	2026-11-02	Repeats weekly	2026-11-02,2026-11-09,2026-11-16,2026-11-23,2026-11-30,2026-12-07,2026-12-14,2026-12-21,2026-12-28,2027-01-04,2027-01-11,2027-01-18,2027-01-25,2027-02-01,2027-02-08,2027-02-15,2027-02-22,2027-03-01,2027-03-08,2027-03-15,2027-03-22,2027-03-29
+recur	weekly,2,1:4,-	2026-01-31	Repeats every other week on Mon and Thu	2026-11-02,2026-11-05,2026-11-16,2026-11-19,2026-11-30,2026-12-03,2026-12-14,2026-12-17,2026-12-28,2026-12-31,2027-01-11,2027-01-14,2027-01-25,2027-01-28,2027-02-08,2027-02-11,2027-02-22,2027-02-25,2027-03-08,2027-03-11,2027-03-22,2027-03-25
+recur	weekly,2,1:4,-	2024-02-29	Repeats every other week on Mon and Thu	2026-11-02,2026-11-05,2026-11-16,2026-11-19,2026-11-30,2026-12-03,2026-12-14,2026-12-17,2026-12-28,2026-12-31,2027-01-11,2027-01-14,2027-01-25,2027-01-28,2027-02-08,2027-02-11,2027-02-22,2027-02-25,2027-03-08,2027-03-11,2027-03-22,2027-03-25
+recur	weekly,2,1:4,-	2026-11-02	Repeats every other week on Mon and Thu	2026-11-02,2026-11-05,2026-11-16,2026-11-19,2026-11-30,2026-12-03,2026-12-14,2026-12-17,2026-12-28,2026-12-31,2027-01-11,2027-01-14,2027-01-25,2027-01-28,2027-02-08,2027-02-11,2027-02-22,2027-02-25,2027-03-08,2027-03-11,2027-03-22,2027-03-25
+recur	weekly,1,1:2:3:4:5,-	2026-01-31	Repeats every weekday	2026-11-02,2026-11-03,2026-11-04,2026-11-05,2026-11-06,2026-11-09,2026-11-10,2026-11-11,2026-11-12,2026-11-13,2026-11-16,2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-23,2026-11-24,2026-11-25,2026-11-26,2026-11-27,2026-11-30,2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-07,2026-12-08,2026-12-09,2026-12-10,2026-12-11,2026-12-14,2026-12-15,2026-12-16,2026-12-17,2026-12-18,2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-11,2027-01-12,2027-01-13,2027-01-14,2027-01-15,2027-01-18,2027-01-19,2027-01-20,2027-01-21,2027-01-22,2027-01-25,2027-01-26,2027-01-27,2027-01-28,2027-01-29,2027-02-01,2027-02-02,2027-02-03,2027-02-04,2027-02-05,2027-02-08,2027-02-09,2027-02-10,2027-02-11,2027-02-12,2027-02-15,2027-02-16,2027-02-17,2027-02-18,2027-02-19,2027-02-22,2027-02-23,2027-02-24,2027-02-25,2027-02-26,2027-03-01,2027-03-02,2027-03-03,2027-03-04,2027-03-05,2027-03-08,2027-03-09,2027-03-10,2027-03-11,2027-03-12,2027-03-15,2027-03-16,2027-03-17,2027-03-18,2027-03-19,2027-03-22,2027-03-23,2027-03-24,2027-03-25,2027-03-26,2027-03-29,2027-03-30,2027-03-31
+recur	weekly,1,1:2:3:4:5,-	2024-02-29	Repeats every weekday	2026-11-02,2026-11-03,2026-11-04,2026-11-05,2026-11-06,2026-11-09,2026-11-10,2026-11-11,2026-11-12,2026-11-13,2026-11-16,2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-23,2026-11-24,2026-11-25,2026-11-26,2026-11-27,2026-11-30,2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-07,2026-12-08,2026-12-09,2026-12-10,2026-12-11,2026-12-14,2026-12-15,2026-12-16,2026-12-17,2026-12-18,2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-11,2027-01-12,2027-01-13,2027-01-14,2027-01-15,2027-01-18,2027-01-19,2027-01-20,2027-01-21,2027-01-22,2027-01-25,2027-01-26,2027-01-27,2027-01-28,2027-01-29,2027-02-01,2027-02-02,2027-02-03,2027-02-04,2027-02-05,2027-02-08,2027-02-09,2027-02-10,2027-02-11,2027-02-12,2027-02-15,2027-02-16,2027-02-17,2027-02-18,2027-02-19,2027-02-22,2027-02-23,2027-02-24,2027-02-25,2027-02-26,2027-03-01,2027-03-02,2027-03-03,2027-03-04,2027-03-05,2027-03-08,2027-03-09,2027-03-10,2027-03-11,2027-03-12,2027-03-15,2027-03-16,2027-03-17,2027-03-18,2027-03-19,2027-03-22,2027-03-23,2027-03-24,2027-03-25,2027-03-26,2027-03-29,2027-03-30,2027-03-31
+recur	weekly,1,1:2:3:4:5,-	2026-11-02	Repeats every weekday	2026-11-02,2026-11-03,2026-11-04,2026-11-05,2026-11-06,2026-11-09,2026-11-10,2026-11-11,2026-11-12,2026-11-13,2026-11-16,2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-23,2026-11-24,2026-11-25,2026-11-26,2026-11-27,2026-11-30,2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-07,2026-12-08,2026-12-09,2026-12-10,2026-12-11,2026-12-14,2026-12-15,2026-12-16,2026-12-17,2026-12-18,2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-11,2027-01-12,2027-01-13,2027-01-14,2027-01-15,2027-01-18,2027-01-19,2027-01-20,2027-01-21,2027-01-22,2027-01-25,2027-01-26,2027-01-27,2027-01-28,2027-01-29,2027-02-01,2027-02-02,2027-02-03,2027-02-04,2027-02-05,2027-02-08,2027-02-09,2027-02-10,2027-02-11,2027-02-12,2027-02-15,2027-02-16,2027-02-17,2027-02-18,2027-02-19,2027-02-22,2027-02-23,2027-02-24,2027-02-25,2027-02-26,2027-03-01,2027-03-02,2027-03-03,2027-03-04,2027-03-05,2027-03-08,2027-03-09,2027-03-10,2027-03-11,2027-03-12,2027-03-15,2027-03-16,2027-03-17,2027-03-18,2027-03-19,2027-03-22,2027-03-23,2027-03-24,2027-03-25,2027-03-26,2027-03-29,2027-03-30,2027-03-31
+recur	weekly,1,0:6,-	2026-01-31	Repeats every weekend	2026-11-01,2026-11-07,2026-11-08,2026-11-14,2026-11-15,2026-11-21,2026-11-22,2026-11-28,2026-11-29,2026-12-05,2026-12-06,2026-12-12,2026-12-13,2026-12-19,2026-12-20,2026-12-26,2026-12-27,2027-01-02,2027-01-03,2027-01-09,2027-01-10,2027-01-16,2027-01-17,2027-01-23,2027-01-24,2027-01-30,2027-01-31,2027-02-06,2027-02-07,2027-02-13,2027-02-14,2027-02-20,2027-02-21,2027-02-27,2027-02-28,2027-03-06,2027-03-07,2027-03-13,2027-03-14,2027-03-20,2027-03-21,2027-03-27,2027-03-28
+recur	weekly,1,0:6,-	2024-02-29	Repeats every weekend	2026-11-01,2026-11-07,2026-11-08,2026-11-14,2026-11-15,2026-11-21,2026-11-22,2026-11-28,2026-11-29,2026-12-05,2026-12-06,2026-12-12,2026-12-13,2026-12-19,2026-12-20,2026-12-26,2026-12-27,2027-01-02,2027-01-03,2027-01-09,2027-01-10,2027-01-16,2027-01-17,2027-01-23,2027-01-24,2027-01-30,2027-01-31,2027-02-06,2027-02-07,2027-02-13,2027-02-14,2027-02-20,2027-02-21,2027-02-27,2027-02-28,2027-03-06,2027-03-07,2027-03-13,2027-03-14,2027-03-20,2027-03-21,2027-03-27,2027-03-28
+recur	weekly,1,0:6,-	2026-11-02	Repeats every weekend	2026-11-07,2026-11-08,2026-11-14,2026-11-15,2026-11-21,2026-11-22,2026-11-28,2026-11-29,2026-12-05,2026-12-06,2026-12-12,2026-12-13,2026-12-19,2026-12-20,2026-12-26,2026-12-27,2027-01-02,2027-01-03,2027-01-09,2027-01-10,2027-01-16,2027-01-17,2027-01-23,2027-01-24,2027-01-30,2027-01-31,2027-02-06,2027-02-07,2027-02-13,2027-02-14,2027-02-20,2027-02-21,2027-02-27,2027-02-28,2027-03-06,2027-03-07,2027-03-13,2027-03-14,2027-03-20,2027-03-21,2027-03-27,2027-03-28
+recur	monthly,1,-,-	2026-01-31	Repeats monthly	2026-11-30,2026-12-31,2027-01-31,2027-02-28,2027-03-31
+recur	monthly,1,-,-	2024-02-29	Repeats monthly	2026-11-29,2026-12-29,2027-01-29,2027-02-28,2027-03-29
+recur	monthly,1,-,-	2026-11-02	Repeats monthly	2026-11-02,2026-12-02,2027-01-02,2027-02-02,2027-03-02
+recur	monthly,2,-,31	2026-01-31	Repeats every 2 months on the 31st	2026-11-30,2027-01-31,2027-03-31
+recur	monthly,2,-,31	2024-02-29	Repeats every 2 months on the 31st	2026-12-31,2027-02-28
+recur	monthly,2,-,31	2026-11-02	Repeats every 2 months on the 31st	2026-11-30,2027-01-31,2027-03-31
+recur	monthly,1,-,22	2026-01-31	Repeats monthly on the 22nd	2026-11-22,2026-12-22,2027-01-22,2027-02-22,2027-03-22
+recur	monthly,1,-,22	2024-02-29	Repeats monthly on the 22nd	2026-11-22,2026-12-22,2027-01-22,2027-02-22,2027-03-22
+recur	monthly,1,-,22	2026-11-02	Repeats monthly on the 22nd	2026-11-22,2026-12-22,2027-01-22,2027-02-22,2027-03-22
+recur	yearly,1,-,-	2026-01-31	Repeats yearly	2027-01-31
+recur	yearly,1,-,-	2024-02-29	Repeats yearly	2027-02-28
+recur	yearly,1,-,-	2026-11-02	Repeats yearly	2026-11-02
+recur	yearly,2,-,-	2026-01-31	Repeats every 2 years	
+recur	yearly,2,-,-	2024-02-29	Repeats every 2 years	
+recur	yearly,2,-,-	2026-11-02	Repeats every 2 years	2026-11-02
+countdown	yearly	1990-02-29	-	2026-11-21	2027-02-28	2026-02-28	37	false	99|days left|true	Sun, 28 Feb 2027	272|173|day|173|99	T (37 yrs)
+countdown	yearly	1990-02-29	-	2027-02-28	2027-02-28	2026-02-28	37	false	Today 🎉||false	Sun, 28 Feb	272|272|day|272|0	T (37 yrs)
+countdown	yearly	1990-02-29	-	2028-02-29	2028-02-29	2027-02-28	38	false	Today 🎉||false	Tue, 29 Feb	366|366|day|366|0	T (38 yrs)
+countdown	yearly	2026-11-21	1985	2026-11-21	2026-11-21	2025-11-21	41	false	Today 🎉||false	Sat, 21 Nov	173|173|day|173|0	T (41 yrs)
+countdown	yearly	2026-11-21	1985	2027-02-28	2027-11-21	2026-11-21	42	false	266|days left|true	Sun, 21 Nov	365|99|day|99|266	T (42 yrs)
+countdown	yearly	2026-11-21	1985	2028-02-29	2028-11-21	2027-11-21	43	false	266|days left|true	Tue, 21 Nov	366|100|day|100|266	T (43 yrs)
+countdown	monthly	2026-01-31	-	2026-11-21	2026-11-30	2026-10-31	-	false	9|days left|true	Mon, 30 Nov	30|21|day|21|9	T
+countdown	monthly	2026-01-31	-	2027-02-28	2027-02-28	2027-01-31	-	false	Today 🎉||false	Sun, 28 Feb	28|28|day|28|0	T
+countdown	monthly	2026-01-31	-	2028-02-29	2028-02-29	2028-01-31	-	false	Today 🎉||false	Tue, 29 Feb	29|29|day|29|0	T
+countdown	until	2026-11-22	-	2026-11-21	2026-11-22	-	-	false	Tomorrow||false	Sun, 22 Nov	174|173|day|173|1	T
+countdown	until	2026-11-22	-	2027-02-28	2026-11-22	-	-	true	98|days ago|true	Sun, 22 Nov 2026	174|174|day|174|0	T
+countdown	until	2026-11-22	-	2028-02-29	2026-11-22	-	-	true	464|days ago|true	Sun, 22 Nov 2026	174|174|day|174|0	T
+countdown	until	2026-12-25	-	2026-11-21	2026-12-25	-	-	false	34|days left|true	Fri, 25 Dec	207|173|day|173|34	T
+countdown	until	2026-12-25	-	2027-02-28	2026-12-25	-	-	true	65|days ago|true	Fri, 25 Dec 2026	207|207|day|207|0	T
+countdown	until	2026-12-25	-	2028-02-29	2026-12-25	-	-	true	431|days ago|true	Fri, 25 Dec 2026	207|207|day|207|0	T
+countdown	until	2025-06-01	-	2026-11-21	2025-06-01	-	-	true	538|days ago|true	Sun, 1 Jun 2025	1|0|day|0|0	T
+countdown	until	2025-06-01	-	2027-02-28	2025-06-01	-	-	true	637|days ago|true	Sun, 1 Jun 2025	1|0|day|0|0	T
+countdown	until	2025-06-01	-	2028-02-29	2025-06-01	-	-	true	1003|days ago|true	Sun, 1 Jun 2025	1|0|day|0|0	T
+countdown	since	2026-11-21	-	2026-11-21	2026-11-21	-	-	false	1|first day|true	Since 21 Nov 2026	1|0|day|0|0	T
+countdown	since	2026-11-21	-	2027-02-28	2026-11-21	-	-	false	100|days|true	Since 21 Nov 2026	99|99|day|99|0	T
+countdown	since	2026-11-21	-	2028-02-29	2026-11-21	-	-	false	466|days|true	Since 21 Nov 2026	67|66|week|465|0	T (1 yr)
+countdown	since	2019-03-10	-	2026-11-21	2019-03-10	-	-	false	2814|days|true	Since 10 Mar 2019	93|92|month|2813|0	T (7 yrs)
+countdown	since	2019-03-10	-	2027-02-28	2019-03-10	-	-	false	2913|days|true	Since 10 Mar 2019	96|95|month|2912|0	T (7 yrs)
+countdown	since	2019-03-10	-	2028-02-29	2019-03-10	-	-	false	3279|days|true	Since 10 Mar 2019	108|107|month|3278|0	T (8 yrs)
+countdown	since	2027-01-01	-	2026-11-21	2027-01-01	-	-	false	41|days to go|true	Since 1 Jan 2027	1|0|day|0|0	T
+countdown	since	2027-01-01	-	2027-02-28	2027-01-01	-	-	false	59|days|true	Since 1 Jan 2027	58|58|day|58|0	T
+countdown	since	2027-01-01	-	2028-02-29	2027-01-01	-	-	false	425|days|true	Since 1 Jan 2027	61|60|week|424|0	T (1 yr)
+countdown	until	2031-01-01	-	2026-11-21	2031-01-01	-	-	false	1502|days left|true	Wed, 1 Jan 2031	240|24|week|173|1502	T
+countdown	until	2031-01-01	-	2027-02-28	2031-01-01	-	-	false	1403|days left|true	Wed, 1 Jan 2031	240|38|week|272|1403	T
+countdown	until	2031-01-01	-	2028-02-29	2031-01-01	-	-	false	1037|days left|true	Wed, 1 Jan 2031	240|91|week|638|1037	T
+countdown	since	2001-01-01	-	2026-11-21	2001-01-01	-	-	false	9456|days|true	Since 1 Jan 2001	311|310|month|9455|0	T (25 yrs)
+countdown	since	2001-01-01	-	2027-02-28	2001-01-01	-	-	false	9555|days|true	Since 1 Jan 2001	314|313|month|9554|0	T (26 yrs)
+countdown	since	2001-01-01	-	2028-02-29	2001-01-01	-	-	false	9921|days|true	Since 1 Jan 2001	326|325|month|9920|0	T (27 yrs)
+habit	build	1	127	2026-11-01	2026-11-21	4	4	38	false	Every day	Every day	DoDoDoDoMiDoMiMiDoDoMiMiMiMi	0	day in a row
+habit	build	1	127	2026-11-01	2026-11-22	4	4	38	false	Every day	Every day	OpDoDoDoDoMiDoMiMiDoDoMiMiMi	0	day in a row
+habit	build	1	127	2026-11-01	2026-11-30	0	4	27	true	Every day	Every day	OpMiMiMiMiMiMiMiMiDoDoDoDoMi	0	day in a row
+habit	build	2	62	2026-10-15	2026-11-21	2	3	23	false	2 times a day, on weekdays	2 times a day, on weekdays	OfDoDoPaMiDoOfOfDoDoMiMiMiOf	2	day in a row
+habit	build	2	62	2026-10-15	2026-11-22	2	3	25	false	2 times a day, on weekdays	2 times a day, on weekdays	OfOfDoDoPaMiDoOfOfDoDoMiMiMi	2	day in a row
+habit	build	2	62	2026-10-15	2026-11-30	0	3	25	true	2 times a day, on weekdays	2 times a day, on weekdays	OpOfOfMiMiMiMiMiOfOfDoDoPaMi	2	day in a row
+habit	build	1	42	2026-11-01	2026-11-21	4	4	55	false	Mon, Wed, Fri	Mon, Wed, Fri	DoDoDoDoOfDoOfOfDoDoMiOfMiOf	0	day in a row
+habit	build	1	42	2026-11-01	2026-11-22	4	4	55	false	Mon, Wed, Fri	Mon, Wed, Fri	OfDoDoDoDoOfDoOfOfDoDoMiOfMi	0	day in a row
+habit	build	1	42	2026-11-01	2026-11-30	0	4	41	true	Mon, Wed, Fri	Mon, Wed, Fri	OpOfOfMiOfMiOfMiOfDoDoDoDoOf	0	day in a row
+habit	quit	1	127	2026-10-01	2026-11-21	0	32	26	false	Stopped on 1 Oct 2026	Stopped on 1 Oct 2026	SlSlSlSlClSlClClSlSlClClClCl	0	day free
+habit	quit	1	127	2026-10-01	2026-11-22	1	32	27	false	Stopped on 1 Oct 2026	Stopped on 1 Oct 2026	ClSlSlSlSlClSlClClSlSlClClCl	0	day free
+habit	quit	1	127	2026-10-01	2026-11-30	9	32	27	true	Stopped on 1 Oct 2026	Stopped on 1 Oct 2026	ClClClClClClClClClSlSlSlSlCl	0	day free
+md	**Call** [doc](javascript:alert(1)) https://example.com/x.	S(bold,[T(Call)])T( [doc](javascript:alert(1)) )L(https://example.com/x,https://example.com/x)T(.)	Call [doc](javascript:alert(1)) https://example.com/x.
+md	*Call* `mum`	S(italic,[T(Call)])T( )C(mum)	Call mum
+md	~~old~~ new	S(strike,[T(old)])T( new)	old new
+md	see https://a.b/c?d=1, then	T(see )L(https://a.b/c?d=1,https://a.b/c?d=1)T(, then)	see https://a.b/c?d=1, then
+md	[site](https://doon.app) and **bold *nested***	L(site,https://doon.app)T( and )S(bold,[T(bold *nested)])T(*)	site and bold *nested*
+md	plain text	T(plain text)	plain text
+md	a*b	T(a*b)	a*b
+md	``	T(``)	``
+md	http://x.y/(z)	L(http://x.y/,http://x.y/)T((z))	http://x.y/(z)
+md	**unclosed	T(**unclosed)	**unclosed
+md	café **é** ✓	T(café )S(bold,[T(é)])T( ✓)	café é ✓
+color	#1E9E9A	#FFFFFF	#1E9E9A	#1E9E9A	#62BBB8	#1E9E9A	3.2748
+color	#3B5BDB	#FFFFFF	#3B5BDB	#627CE2	#768CE6	#3B5BDB	5.6676
+color	#E5484D	#FFFFFF	#E5484D	#E5484D	#ED7F82	#E5484D	3.9137
+color	#F2765A	#FFFFFF	#DF6D53	#F2765A	#F69F8C	#F2765A	2.7946
+color	#C62F35	#FFFFFF	#C62F35	#D46165	#D76D72	#C62F35	5.4416
+color	#E9A23B	#000000	#BA822F	#E9A23B	#F0BE76	#E9A23B	2.1658
+color	#8FD98A	#000000	#679C63	#8FD98A	#B1E4AD	#8FD98A	1.6854
+color	#FFFFFF	#000000	#8F8F8F	#FFFFFF	#FFFFFF	#FFFFFF	1.0000
+color	#000000	#FFFFFF	#000000	#858585	#4D4D4D	#000000	21.0000
+color	#777777	#FFFFFF	#777777	#828282	#A0A0A0	#777777	4.4781
+vault	AAECAwQFBgcICQoLDA0ODw==	ec80d4ba7b4cc1c24f3da988b10abb80ab76f984382cafe0f1fe8227c2bc3eff	ddb7b8aae949aea9fac479e84ba9376af526490d3bf92686950c86986053430a	8315d58b5d0328e76a473ae72dd4b1977d07f0ceca268b530e1d251c0f97e9db	a1683ea1df3fb7cee029a68e1bce9663	2fKmU/DKClF0efqbsuTMstTRQ2X2Z03B5ZALSs1mv0uJaT9PXMRUwMk=
