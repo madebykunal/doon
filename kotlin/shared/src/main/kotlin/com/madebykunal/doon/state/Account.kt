@@ -82,6 +82,7 @@ object Account {
     var onRemoteChange: (Set<String>) -> Unit = {}
 
     private lateinit var prefs: SharedPreferences
+    private var seal: SecretSeal = SecretSeal.None
     private lateinit var scope: CoroutineScope
     private val json = Json { ignoreUnknownKeys = true }
     private var client: SupabaseClient? = null
@@ -95,11 +96,18 @@ object Account {
     private var wantPull = false
     private var applying = false
 
-    fun init(context: Context, main: CoroutineDispatcher) {
+    fun init(context: Context, main: CoroutineDispatcher, secrets: SecretSeal = SecretSeal.None) {
         scope = CoroutineScope(SupervisorJob() + main)
+        seal = secrets
         prefs = context.getSharedPreferences("account", Context.MODE_PRIVATE)
-        val savedKey = prefs.getString("key", null)
-        if (savedKey != null) keys = VaultKeys(Vault.decode(savedKey))
+        val stored = prefs.getString("key", null)
+        val savedKey = stored?.let { seal.open(it) }
+        if (savedKey == null) {
+            prefs.edit().remove("key").remove("session").apply()
+        } else {
+            keys = VaultKeys(Vault.decode(savedKey))
+            if (!seal.isSealed(stored)) reseal(savedKey)
+        }
         email = prefs.getString("email", null)?.takeIf { savedKey != null }
         lastSynced = prefs.getString("lastSynced", null)?.toLongOrNull() ?: 0L
         Live.listen { if (signedIn && !applying) requestSync(PUSH_DELAY_MS) }
@@ -167,11 +175,19 @@ object Account {
         SyncRepo.forgetSeen()
     }
 
+    private fun sealed(plain: String): String? = runCatching { seal.seal(plain) }.getOrNull()
+
+    private fun reseal(key: String) {
+        val sealedKey = sealed(key) ?: return
+        val session = prefs.getString("session", null)
+        prefs.edit().putString("key", sealedKey).putString("session", session?.let(::sealed)).apply()
+    }
+
     private fun client(): SupabaseClient = client ?: createSupabaseClient(URL, KEY) {
         httpEngine = CIO.create()
         defaultLogLevel = LogLevel.NONE
         install(Auth) {
-            sessionManager = PrefsSessions(prefs, json)
+            sessionManager = PrefsSessions(prefs, json, ::sealed) { seal.open(it) }
             codeVerifierCache = MemoryCodeVerifierCache()
             enableLifecycleCallbacks = false
             alwaysAutoRefresh = true
@@ -206,7 +222,7 @@ object Account {
         SyncRepo.forgetSeen()
         SyncRepo.enqueueAll()
         keys = VaultKeys(master)
-        prefs.edit().putString("key", Vault.encode(master)).putString("email", address).remove("cursor").apply()
+        prefs.edit().putString("key", sealed(Vault.encode(master))).putString("email", address).remove("cursor").apply()
         email = address
         problem = null
         requestSync(pull = true)
@@ -391,13 +407,18 @@ object Account {
     }
 }
 
-private class PrefsSessions(private val prefs: SharedPreferences, private val json: Json) : SessionManager {
+private class PrefsSessions(
+    private val prefs: SharedPreferences,
+    private val json: Json,
+    private val seal: (String) -> String?,
+    private val open: (String) -> String?,
+) : SessionManager {
     override suspend fun saveSession(session: UserSession) {
-        prefs.edit().putString("session", json.encodeToString(UserSession.serializer(), session)).apply()
+        prefs.edit().putString("session", seal(json.encodeToString(UserSession.serializer(), session))).apply()
     }
 
     override suspend fun loadSession(): UserSession =
-        json.decodeFromString(UserSession.serializer(), prefs.getString("session", null) ?: error("none"))
+        json.decodeFromString(UserSession.serializer(), prefs.getString("session", null)?.let(open) ?: error("none"))
 
     override suspend fun deleteSession() {
         prefs.edit().remove("session").apply()
