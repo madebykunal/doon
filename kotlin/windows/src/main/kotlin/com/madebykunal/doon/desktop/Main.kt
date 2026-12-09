@@ -78,6 +78,7 @@ import com.madebykunal.doon.data.TodoRepo
 import com.madebykunal.doon.data.Where
 import com.madebykunal.doon.lib.Dates
 import com.madebykunal.doon.notify.Reminders
+import com.madebykunal.doon.secure.WindowsSeal
 import com.madebykunal.doon.state.Account
 import com.madebykunal.doon.state.DialogAction
 import java.awt.EventQueue
@@ -88,6 +89,7 @@ import com.madebykunal.doon.state.Editor
 import com.madebykunal.doon.state.Nav
 import com.madebykunal.doon.state.Prefs
 import com.madebykunal.doon.state.Route
+import com.madebykunal.doon.state.SecretSeal
 import com.madebykunal.doon.state.SheetRoute
 import com.madebykunal.doon.state.Snack
 import com.madebykunal.doon.state.Ui
@@ -117,6 +119,7 @@ import java.awt.Dimension
 import kotlin.math.roundToInt
 
 val isMac = System.getProperty("os.name").lowercase().contains("mac")
+val isWindows = System.getProperty("os.name").lowercase().contains("win")
 val DESKTOP_VERSION: String = System.getProperty("doon.version") ?: "dev"
 private val TABS = listOf("Today", "Lists", "Soon", "Habits")
 private var stripHeight by mutableStateOf(0.dp)
@@ -195,7 +198,7 @@ fun main() {
     Db.open()
     runCatching { ListRepo.seedDefaults() }
     if (Prefs.rollover) TodoRepo.rollover(Dates.today())
-    Account.init(Context(), Executor { EventQueue.invokeLater(it) }.asCoroutineDispatcher())
+    Account.init(Context(), Executor { EventQueue.invokeLater(it) }.asCoroutineDispatcher(), if (isWindows) WindowsSeal else SecretSeal.None)
     Account.setForeground(true)
     application {
         val state = rememberWindowState(width = 1180.dp, height = 800.dp)

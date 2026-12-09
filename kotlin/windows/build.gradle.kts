@@ -16,8 +16,14 @@ val sqliteNatives = when {
     os.contains("win") -> "Windows/x86_64"
     else -> "Linux/x86_64"
 }
+val jnaNatives = when {
+    os.contains("mac") -> "darwin-aarch64"
+    os.contains("win") -> "win32-x86-64"
+    else -> "linux-x86-64"
+}
 
 val sqlite: Configuration by configurations.creating
+val jna: Configuration by configurations.creating
 
 configurations.runtimeClasspath {
     exclude(group = "io.ktor", module = "ktor-server-core")
@@ -43,18 +49,20 @@ dependencies {
     implementation("io.ktor:ktor-client-cio:3.6.2")
     sqlite("org.xerial:sqlite-jdbc:3.54.1.0") { isTransitive = false }
     implementation(files(layout.buildDirectory.file("slim/sqlite-jdbc.jar")).builtBy("slimSqlite"))
+    jna("net.java.dev.jna:jna:5.19.1") { isTransitive = false }
+    implementation(files(layout.buildDirectory.file("slim/jna.jar")).builtBy("slimJna"))
+    testImplementation("junit:junit:4.13.2")
 }
 
 abstract class Archives @Inject constructor(val ops: ArchiveOperations)
 
-tasks.register<Jar>("slimSqlite") {
+fun slimJar(task: String, jarName: String, source: Configuration, natives: String, keep: String) = tasks.register<Jar>(task) {
     val archives = project.objects.newInstance(Archives::class.java).ops
-    val jars: FileCollection = sqlite
-    val keep = "org/sqlite/native/$sqliteNatives/**"
-    archiveFileName.set("sqlite-jdbc.jar")
+    val jars: FileCollection = source
+    archiveFileName.set(jarName)
     destinationDirectory.set(layout.buildDirectory.dir("slim"))
     from(jars.elements.map { files -> files.map { archives.zipTree(it) } }) {
-        exclude("org/sqlite/native/**")
+        exclude(natives)
         exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA")
     }
     from(jars.elements.map { files -> files.map { archives.zipTree(it) } }) {
@@ -62,6 +70,9 @@ tasks.register<Jar>("slimSqlite") {
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+slimJar("slimSqlite", "sqlite-jdbc.jar", sqlite, "org/sqlite/native/**", "org/sqlite/native/$sqliteNatives/**")
+slimJar("slimJna", "jna.jar", jna, "com/sun/jna/*/*jnidispatch*", "com/sun/jna/$jnaNatives/*jnidispatch*")
 
 kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }

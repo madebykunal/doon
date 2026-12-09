@@ -32,6 +32,10 @@ jobs:
           $wix = Get-ChildItem "${env:ProgramFiles(x86)}" -Directory -Filter "WiX Toolset v3*" | Select-Object -First 1
           if ($wix) { Add-Content $env:GITHUB_PATH (Join-Path $wix.FullName "bin") }
 
+      - name: Test
+        working-directory: kotlin
+        run: ./gradlew.bat :windows:test --no-daemon
+
       - name: Build installer
         working-directory: kotlin
         run: ./gradlew.bat :windows:release --no-daemon

@@ -1,5 +1,8 @@
 -keep class com.madebykunal.doon.desktop.MainKt { *; }
 -keep class org.sqlite.** { *; }
+-keep class com.sun.jna.** { *; }
+-keep class * extends com.sun.jna.Structure { *; }
+-keep interface * extends com.sun.jna.Library { *; }
 -keep class io.github.jan.supabase.** { *; }
 -keep class io.ktor.** { *; }
 -keep class kotlinx.serialization.** { *; }
@@ -12,6 +15,7 @@
 -dontwarn org.slf4j.**
 -dontwarn org.json.**
 -dontwarn org.sqlite.**
+-dontwarn com.sun.jna.**
 -dontwarn kotlinx.**
 -dontwarn androidx.compose.material.**
 -dontwarn kotlin.**
