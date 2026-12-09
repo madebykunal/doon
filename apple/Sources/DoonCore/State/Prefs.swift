@@ -28,6 +28,7 @@ public final class Prefs {
     public private(set) var dayLine = 0
     public private(set) var todoNote = "text"
     public private(set) var onboarded = false
+    public private(set) var plusShape = "circle"
 
     public var weekStart: Int { weekStartsOn ?? Dates.localeWeekStart() }
 
@@ -54,6 +55,7 @@ public final class Prefs {
         todoNote = s.string("todoNote") ?? todoNote
         stripShape = s.string("stripShape") ?? stripShape
         weekStripHidden = s.bool("weekStripHidden") ?? weekStripHidden
+        plusShape = s.string("plusShape") ?? plusShape
     }
 
     private func save(_ key: String, _ value: Any) { store?.set(key, value) }
@@ -77,5 +79,6 @@ public final class Prefs {
     public func setWeekStripHidden(_ v: Bool) { weekStripHidden = v; save("weekStripHidden", v) }
     public func setDayLine(_ v: Int) { dayLine = v; save("dayLine", v) }
     public func setTodoNote(_ v: String) { todoNote = v; save("todoNote", v) }
+    public func setPlusShape(_ v: String) { plusShape = v; save("plusShape", v) }
     public func setOnboarded(_ v: Bool) { onboarded = v; save("onboarded", v) }
 }

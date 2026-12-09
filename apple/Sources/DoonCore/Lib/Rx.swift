@@ -47,9 +47,9 @@ extension String {
 
     func utf16Slice(_ from: Int, _ to: Int) -> String { (self as NSString).substring(with: NSRange(location: from, length: to - from)) }
 
-    func trimmed() -> String { trimmingCharacters(in: .whitespacesAndNewlines) }
+    public func trimmed() -> String { trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    func trimming(_ chars: String) -> String { trimmingCharacters(in: CharacterSet(charactersIn: chars)) }
+    public func trimming(_ chars: String) -> String { trimmingCharacters(in: CharacterSet(charactersIn: chars)) }
 
-    func capitalizedFirst() -> String { prefix(1).uppercased() + dropFirst() }
+    public func capitalizedFirst() -> String { prefix(1).uppercased() + dropFirst() }
 }

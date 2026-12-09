@@ -1,6 +1,6 @@
 # Doon
 
-Day-based to-dos, countdowns and habits. Kotlin and Compose.
+Day-based to-dos, countdowns and habits, for Android, Windows and Mac.
 
 Works fully offline. An optional account (email and password) syncs your devices; everything is encrypted on the device with a key made from your password before it is uploaded, so the server only stores unreadable data.
 
@@ -10,7 +10,7 @@ Works fully offline. An optional account (email and password) syncs your devices
 | -------- | --------------- | ------------------- | ----------------------------------- |
 | Android  | Kotlin, Compose | `kotlin/androidApp` | Released, with home-screen widgets  |
 | Windows  | Kotlin, Compose | `kotlin/windowsApp` | Beta (`.exe` installer)             |
-| macOS    | Swift, SwiftUI  | `apple/`            | In progress (replaces the Kotlin Mac build) |
+| macOS    | Swift, SwiftUI  | `apple/`            | Released (`.dmg`)                   |
 | iPhone   | Swift, SwiftUI  | `apple/`            | Planned                             |
 
 ## Project layout
@@ -23,7 +23,7 @@ apple/                   Swift apps for Mac and iPhone (one Swift package)
 kotlin/                  Kotlin apps for Android and Windows (one Gradle build)
   shared/                logic, data, state and Compose screens used by both
   androidApp/            Android: start-up, database, reminders, widgets, settings
-  windowsApp/            Windows desktop app (also still builds the older Kotlin Mac app)
+  windowsApp/            Windows desktop app (can still build the older Kotlin Mac app)
 assets/                  fonts and app icons used by every app
 contract/                expected outputs of the shared logic; both the Kotlin and Swift tests must reproduce them
 licenses/                font licences
@@ -44,7 +44,7 @@ Kotlin needs JDK 21, and the Android build needs the Android SDK (set `sdk.dir` 
 
 The Windows installer is built by the **Windows app** GitHub Actions workflow (run it by hand, or push a `v*` tag). Android release signing reads an optional, git-ignored `kotlin/keystore.properties`; without it, release builds use the debug key.
 
-The Swift apps are built from `apple/`; see `apple/README.md`.
+The Mac app is built from `apple/` with only the Command Line Tools: `apple/scripts/build-mac.sh` writes `apple/build/Doon-<version>.dmg`. See `apple/README.md`.
 
 ## Privacy
 

@@ -38,7 +38,7 @@ public enum SheetRoute: Equatable {
     case habitEditor(String?)
     case emoji(EmojiPick)
     case reorderFolders
-    case account(create: Bool)
+    case account(create: Bool = false, fromOnboarding: Bool = false)
 
     public static func == (a: SheetRoute, b: SheetRoute) -> Bool {
         switch (a, b) {
@@ -48,7 +48,7 @@ public enum SheetRoute: Equatable {
         case let (.countdownEditor(x), .countdownEditor(y)): x == y
         case let (.habitEditor(x), .habitEditor(y)): x == y
         case (.emoji, .emoji), (.reorderFolders, .reorderFolders): true
-        case let (.account(x), .account(y)): x == y
+        case let (.account(a1, a2), .account(b1, b2)): a1 == b1 && a2 == b2
         default: false
         }
     }
@@ -132,6 +132,11 @@ public final class Nav {
 public struct ComposerState: Equatable {
     public let home: Home
     public let where_: Where
+
+    public init(home: Home, where_: Where) {
+        self.home = home
+        self.where_ = where_
+    }
 }
 
 @MainActor @Observable

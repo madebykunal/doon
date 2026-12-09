@@ -171,4 +171,4 @@ public struct Habit: Identifiable, Equatable, Sendable {
     }
 }
 
-func jsonArray(_ ints: [Int]) -> String { "[" + ints.map(String.init).joined(separator: ",") + "]" }
+public func jsonArray(_ ints: [Int]) -> String { "[" + ints.map(String.init).joined(separator: ",") + "]" }
