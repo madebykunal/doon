@@ -178,6 +178,10 @@ struct ContractTests {
             )
         }
 
+        for name in ["3f2a9c1e-1111-4a2b-9c3d-000000000001|2026-11-21", "series|2027-01-01", "é|✓"] {
+            add("uuid", name, nameUUID(name))
+        }
+
         let salt = Vault.encode(Data((0..<16).map { UInt8($0) }))
         let master = Vault.derive(password: "pässword ✓", salt: salt, iterations: 1000)
         let vk = VaultKeys(master: master)

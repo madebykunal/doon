@@ -176,6 +176,10 @@ class ContractTest {
             )
         }
 
+        for (name in listOf("3f2a9c1e-1111-4a2b-9c3d-000000000001|2026-11-21", "series|2027-01-01", "é|✓")) {
+            add("uuid", name, java.util.UUID.nameUUIDFromBytes(name.toByteArray()).toString())
+        }
+
         val salt = Vault.encode(ByteArray(16) { it.toByte() })
         val master = Vault.derive("pässword ✓", salt, 1000)
         val vk = VaultKeys(master)
