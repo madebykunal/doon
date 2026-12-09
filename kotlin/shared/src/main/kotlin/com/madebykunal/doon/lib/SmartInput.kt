@@ -84,7 +84,6 @@ object SmartInput {
         }
     }
 
-    // Matchers run in order and each claims its text, so more specific patterns must come first.
     private val matchers: List<Pair<Regex, Matcher>> = listOf(
         rx("$B(?:every|each)\\s+(?:other\\s+)?(?:\\d{1,3}\\s+)?(?:week\\s*days?|week\\s*ends?|days?|weeks?|months?|years?|$WD_LIST|\\d{1,2}$ORD)(?:\\s+on\\s+(?:the\\s+)?\\d{1,2}$ORD)?$E") to Matcher { m, _, f ->
             val rule = ParseRepeat.ruleOnly(m.value.replace(Regex("^each", RegexOption.IGNORE_CASE), "every")) ?: return@Matcher false

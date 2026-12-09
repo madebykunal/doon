@@ -1,0 +1,35 @@
+name: Apple check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["swift/**", "assets/**", "contract/**", "version.properties", ".github/workflows/apple-check.yml"]
+  pull_request:
+    paths: ["swift/**", "assets/**", "contract/**", "version.properties", ".github/workflows/apple-check.yml"]
+
+jobs:
+  check:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Core tests
+        run: swift/scripts/test.sh
+
+      - name: Mac app
+        run: |
+          D=.build/swift/check
+          mkdir -p "$D"
+          swiftc -module-name DoonCore -emit-module -parse-as-library -emit-module-path "$D/DoonCore.swiftmodule" $(find swift/Sources/DoonCore -name '*.swift')
+          swiftc -typecheck -module-name Doon -parse-as-library -I "$D" $(find swift/Sources/DoonUI swift/Sources/DoonMac -name '*.swift')
+
+      - name: iPhone app
+        run: |
+          xcodebuild build \
+            -project swift/iPhone/Doon.xcodeproj \
+            -scheme Doon \
+            -configuration Release \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath .build/swift/ci \
+            CODE_SIGNING_ALLOWED=NO

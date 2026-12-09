@@ -20,10 +20,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
-/**
- * Writes the outputs of the shared logic to `contract/compat.tsv`, which the Swift apps must reproduce line for line.
- * Run with `DOON_WRITE_CONTRACT=1` to regenerate it after an intended change.
- */
 class ContractTest {
     @Test
     fun matchesContract() {

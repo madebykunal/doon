@@ -60,11 +60,6 @@ sealed interface AuthResult {
     data class Failed(val message: String) : AuthResult
 }
 
-/**
- * Optional account and sync. Local edits are pushed half a second after they happen and announced on the
- * user's private realtime channel; other devices pull when they hear it, when they come to the front, and on launch.
- * See data/SyncRepo.kt for what is stored locally and lib/Vault.kt for the encryption.
- */
 object Account {
     private const val URL = "https://jsnbnbcteqhiuyklvxzs.supabase.co"
     private const val KEY = "sb_publishable_vADSMySXyv6CzgqNzzZYZQ_3OxPF323"
@@ -100,7 +95,6 @@ object Account {
     private var wantPull = false
     private var applying = false
 
-    /** [main] must be the thread the database and Compose state are used on. */
     fun init(context: Context, main: CoroutineDispatcher) {
         scope = CoroutineScope(SupervisorJob() + main)
         prefs = context.getSharedPreferences("account", Context.MODE_PRIVATE)
@@ -186,7 +180,6 @@ object Account {
         install(Realtime)
     }.also { client = it }
 
-    /** Derives the key from the password, creating the vault for a new account, then merges this device in. */
     private suspend fun unlock(c: SupabaseClient, address: String, password: String): AuthResult {
         val userId = c.auth.currentUserOrNull()?.id ?: return AuthResult.Failed("Couldn't log in. Try again.")
         val vault = JSONArray(c.from("vaults").select(Columns.raw("salt,check_blob")).data).optJSONObject(0)
@@ -247,7 +240,6 @@ object Account {
         else -> "Couldn't log in. Try again."
     }
 
-    /** Joins the private channel `sync:<user id>` while the app is in front. */
     private fun listen() {
         if (!foreground || keys == null || listening != null) return
         val c = client()
@@ -336,7 +328,6 @@ object Account {
         return true
     }
 
-    /** Sends every queued row; returns whether anything went up. */
     private suspend fun push(c: SupabaseClient, k: VaultKeys, userId: String?): Boolean {
         var sent = false
         while (true) {
@@ -363,7 +354,6 @@ object Account {
         return sent
     }
 
-    /** Fetches rows changed on the server since the saved cursor, page by page. */
     private suspend fun pull(c: SupabaseClient, k: VaultKeys) {
         var from = prefs.getString("cursor", null)?.let { OffsetDateTime.parse(it).toInstant().minusSeconds(OVERLAP_SECONDS) } ?: Instant.EPOCH
         while (true) {

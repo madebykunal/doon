@@ -112,7 +112,6 @@ private val RULE_PRESETS = listOf(
     "Every year" to RepeatRule("yearly", 1),
 )
 
-
 @Composable
 fun SheetContent(entry: SheetEntry) {
     when (val r = entry.route) {

@@ -5,3 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm") version "2.4.21" apply false
     id("org.jetbrains.compose") version "1.12.2" apply false
 }
+
+allprojects {
+    layout.buildDirectory.set(rootDir.resolve("../.build/kotlin/${if (this == rootProject) "root" else name}"))
+}
