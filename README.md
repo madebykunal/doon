@@ -49,19 +49,25 @@ Keep your tasks, countdowns and habits close with Android home-screen widgets.
 
 ## Screenshots
 
-<img width="1348" height="850" alt="Today" src="https://github.com/user-attachments/assets/03070616-ae4a-4488-bba3-25bd3de2e780" />
-<img width="1340" height="836" alt="Soon" src="https://github.com/user-attachments/assets/ec957473-054a-4c7d-b3c1-72ab8d69d03c" />
-<img width="1340" height="836" alt="Settings" src="https://github.com/user-attachments/assets/1002e243-90ac-435f-b3aa-72967620cd6f" />
-<img width="1348" height="850" alt="Lists" src="https://github.com/user-attachments/assets/b20c7610-1714-4244-bfbb-30524d33fc98" />
-<!--
-Add real screenshots to assets/screenshots/ and uncomment this gallery.
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/74f6b17a-153c-4ca4-9880-dda84fb7bd57" width="160" height="347" />
+  <img src="https://github.com/user-attachments/assets/82361574-af6f-4cd0-ac01-a78b9d3155bd" width="160" height="347" />
+  <img src="https://github.com/user-attachments/assets/7980ecd9-c9fb-4d76-9cd2-6420eba4a2bf" width="160" height="347" />
+  <img src="https://github.com/user-attachments/assets/ce912edb-c9a4-4db1-9ebb-852bc2262108" width="160" height="347" />
+  <img src="https://github.com/user-attachments/assets/79a5964e-4002-47cd-9105-f60ac00a45cd" width="160" height="347" />
+  <img src="https://github.com/user-attachments/assets/9017ccf4-bb0a-44c4-adb0-6053acc52d6c" width="160" height="347" />
+</p>
+
 
 <p align="center">
-  <img src="assets/screenshots/android-today.png" width="32%" alt="Doon on Android" />
-  <img src="assets/screenshots/macos-today.png" width="32%" alt="Doon on macOS" />
-  <img src="assets/screenshots/windows-today.png" width="32%" alt="Doon on Windows" />
+  <img src="https://github.com/user-attachments/assets/03070616-ae4a-4488-bba3-25bd3de2e780" width="420" height="263" />
+  <img src="https://github.com/user-attachments/assets/ec957473-054a-4c7d-b3c1-72ab8d69d03c" width="420" height="263" />
 </p>
--->
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/1002e243-90ac-435f-b3aa-72967620cd6f" width="420" height="263" />
+  <img src="https://github.com/user-attachments/assets/b20c7610-1714-4244-bfbb-30524d33fc98" width="420" height="263" />
+</p>
 
 ## Download
 
