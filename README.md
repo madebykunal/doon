@@ -58,7 +58,6 @@ Keep your tasks, countdowns and habits close with Android home-screen widgets.
   <img src="https://github.com/user-attachments/assets/9017ccf4-bb0a-44c4-adb0-6053acc52d6c" width="160" height="347" />
 </p>
 
-
 <p align="center">
   <img src="https://github.com/user-attachments/assets/03070616-ae4a-4488-bba3-25bd3de2e780" width="420" height="263" />
   <img src="https://github.com/user-attachments/assets/ec957473-054a-4c7d-b3c1-72ab8d69d03c" width="420" height="263" />
