@@ -49,11 +49,11 @@ Keep your tasks, countdowns and habits close with Android home-screen widgets.
 
 ## Screenshots
 
-<!--<img width="1348" height="850" alt="Today" src="https://github.com/user-attachments/assets/03070616-ae4a-4488-bba3-25bd3de2e780" />
+<img width="1348" height="850" alt="Today" src="https://github.com/user-attachments/assets/03070616-ae4a-4488-bba3-25bd3de2e780" />
 <img width="1340" height="836" alt="Soon" src="https://github.com/user-attachments/assets/ec957473-054a-4c7d-b3c1-72ab8d69d03c" />
 <img width="1340" height="836" alt="Settings" src="https://github.com/user-attachments/assets/1002e243-90ac-435f-b3aa-72967620cd6f" />
 <img width="1348" height="850" alt="Lists" src="https://github.com/user-attachments/assets/b20c7610-1714-4244-bfbb-30524d33fc98" />
-
+<!--
 Add real screenshots to assets/screenshots/ and uncomment this gallery.
 
 <p align="center">
